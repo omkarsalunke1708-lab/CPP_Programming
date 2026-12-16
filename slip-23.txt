@@ -1,0 +1,165 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Image Tiles and Rotation</title>
+
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(3, 150px);
+            gap: 10px;
+            justify-content: center;
+            margin: 30px;
+        }
+
+        img {
+            width: 150px;
+            height: 120px;
+            object-fit: cover;
+            border: 2px solid black;
+            transition: transform 0.5s;
+        }
+
+        .clockwise:hover {
+            transform: rotate(90deg);
+        }
+
+        .anticlockwise:hover {
+            transform: rotate(-90deg);
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Image Tiles</h2>
+
+    <div class="container">
+        <img src="image.jpg" class="clockwise">
+        <img src="image.jpg" class="anticlockwise">
+        <img src="image.jpg" class="clockwise">
+        <img src="image.jpg" class="anticlockwise">
+        <img src="image.jpg" class="clockwise">
+        <img src="image.jpg" class="anticlockwise">
+    </div>
+
+</body>
+</html>
+
+
+Q2. Automobile Information System using Neo4j and Cypher
+1. Identify labels, relationships and properties
+
+Labels:
+- Vehicle
+- Customer
+- Person
+Relationships:
+Relationship	Properties	Meaning
+PURCHASED	date, price	Customer buys vehicle
+RECOMMENDED	date	Person recommends vehicle
+RATED	rating	Person rates vehicle
+High-Level Graph Model
+(Customer)-[:PURCHASED]->(Vehicle)
+
+(Person)-[:RECOMMENDED]->(Vehicle)
+
+(Person)-[:RATED {rating: 5}]->(Vehicle)
+
+
+2. Create nodes and relationships
+CREATE
+(v1:Vehicle {
+    name:"Honda Activa",
+    type:"Two Wheeler",
+    mileage:"45 km/l",
+    price:80000
+}),
+(v2:Vehicle {
+    name:"Royal Enfield",
+    type:"Two Wheeler",
+    mileage:"35 km/l",
+    price:180000
+}),
+(v3:Vehicle {
+    name:"Hyundai Creta",
+    type:"Four Wheeler",
+    mileage:"17 km/l",
+    price:1200000
+}),
+(v4:Vehicle {
+    name:"Maruti Swift",
+    type:"Four Wheeler",
+    mileage:"22 km/l",
+    price:700000
+}),
+(v5:Vehicle {
+    name:"Honda City",
+    type:"Four Wheeler",
+    mileage:"18 km/l",
+    price:1100000
+}),
+
+(c1:Customer {name:"Aditya"}),
+(c2:Customer {name:"Rahul"}),
+(c3:Customer {name:"Amit"}),
+(c4:Customer {name:"Sneha"}),
+
+(p1:Person {name:"Raj"}),
+(p2:Person {name:"Priya"}),
+(p3:Person {name:"Rohan"}),
+
+(c1)-[:PURCHASED {date:"2023-01-10",price:80000}]->(v1),
+(c1)-[:PURCHASED {date:"2023-02-10",price:700000}]->(v4),
+(c2)-[:PURCHASED {date:"2023-03-10",price:180000}]->(v2),
+(c3)-[:PURCHASED {date:"2023-04-10",price:1200000}]->(v3),
+(c4)-[:PURCHASED {date:"2023-05-10",price:1100000}]->(v5),
+
+(p1)-[:RECOMMENDED]->(v1),
+(p2)-[:RECOMMENDED]->(v1),
+(p3)-[:RECOMMENDED]->(v1),
+(p1)-[:RECOMMENDED]->(v3),
+(p2)-[:RECOMMENDED]->(v4),
+
+(p1)-[:RATED {rating:5}]->(v1),
+(p2)-[:RATED {rating:4}]->(v3),
+(p3)-[:RATED {rating:5}]->(v4);
+
+
+Visualize Graph Model
+MATCH (n)-[r]->(m)
+RETURN n,r,m;
+
+
+3. Answer the following queries
+
+a. List the characteristics of four-wheeler types.
+MATCH (v:Vehicle {type:"Four Wheeler"})
+RETURN v.name, v.mileage, v.price;
+
+
+b. List the names of customers who bought a two-wheeler vehicle.
+MATCH (c:Customer)-[:PURCHASED]->(v:Vehicle)
+WHERE v.type = "Two Wheeler"
+RETURN c.name;
+
+
+c. List customers who bought more than one type of vehicle.
+MATCH (c:Customer)-[:PURCHASED]->(v:Vehicle)
+WITH c, count(DISTINCT v.type) AS totalTypes
+WHERE totalTypes > 1
+RETURN c.name, totalTypes;
+
+
+d. List the most recommended vehicle type.
+MATCH (p:Person)-[:RECOMMENDED]->(v:Vehicle)
+RETURN v.name, count(p) AS totalRecommendations
+ORDER BY totalRecommendations DESC
+LIMIT 1;

@@ -1,0 +1,258 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Registration Form</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f2f2f2;
+        }
+
+        .container {
+            width: 400px;
+            margin: 30px auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            text-align: center;
+            color: blue;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+        }
+
+        .required {
+            color: red;
+        }
+
+        input {
+            width: 95%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid gray;
+            border-radius: 5px;
+        }
+
+        input:required {
+            background-color: #fff2cc;
+        }
+
+        input:focus {
+            border: 2px solid blue;
+            outline: none;
+        }
+
+        input:valid {
+            border-color: green;
+        }
+
+        input:invalid:not(:placeholder-shown) {
+            border-color: red;
+        }
+
+        button {
+            background-color: green;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        .message {
+            color: red;
+            font-size: 13px;
+        }
+
+        .info {
+            color: blue;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Student Registration</h2>
+
+        <p class="info">Please fill all compulsory fields.</p>
+
+        <form>
+
+            <label>Student Name <span class="required">*</span></label>
+            <input type="text" placeholder="Enter Name" required>
+
+            <label>Email <span class="required">*</span></label>
+            <input type="email" placeholder="Enter Email" required>
+
+            <label>Mobile Number <span class="required">*</span></label>
+            <input type="tel" placeholder="Enter Mobile Number"
+                   pattern="[0-9]{10}" required>
+
+            <label>Date of Birth <span class="required">*</span></label>
+            <input type="date" required>
+
+            <label>Address</label>
+            <input type="text" placeholder="Enter Address">
+
+            <label>Course <span class="required">*</span></label>
+            <input type="text" placeholder="Enter Course" required>
+
+            <p class="message">* Fields marked with * are compulsory.</p>
+
+            <button type="submit">Register</button>
+            <button type="reset">Reset</button>
+
+        </form>
+
+    </div>
+
+</body>
+</html>
+
+
+
+Q2. Medical Information System – Neo4j (Cypher)
+1. Graph Model
+Labels:
+- MedicineBrand
+- MedicineProduct
+- State
+Relationships:
+- MANUFACTURES
+- USED_IN
+Properties:
+- MedicineBrand: name
+- MedicineProduct: name, type
+- State: name
+- USED_IN: usagePercent, usageLevel
+Graph model:
+(MedicineBrand)-[:MANUFACTURES]->(MedicineProduct)
+
+(MedicineProduct)-[:USED_IN {
+    usagePercent,
+    usageLevel
+}]->(State)
+
+
+2. Create Nodes
+Create 5 MedicineBrand nodes
+CREATE
+(b1:MedicineBrand {name: "Dr. Reddy"}),
+(b2:MedicineBrand {name: "Cipla"}),
+(b3:MedicineBrand {name: "Sun Pharma"}),
+(b4:MedicineBrand {name: "Zydus"}),
+(b5:MedicineBrand {name: "Lupin"})
+
+
+Create 5 MedicineProduct nodes
+CREATE
+(m1:MedicineProduct {name: "Medicine A", type: "Tablet"}),
+(m2:MedicineProduct {name: "Medicine B", type: "Syrup"}),
+(m3:MedicineProduct {name: "Medicine C", type: "Powder"}),
+(m4:MedicineProduct {name: "Medicine D", type: "Tablet"}),
+(m5:MedicineProduct {name: "Medicine E", type: "Powder"})
+
+
+Create 5 State nodes
+CREATE
+(s1:State {name: "Rajasthan"}),
+(s2:State {name: "Gujarat"}),
+(s3:State {name: "Maharashtra"}),
+(s4:State {name: "Karnataka"}),
+(s5:State {name: "Delhi"})
+
+
+Create Relationships
+Brands manufacture medicines
+MATCH (b:MedicineBrand {name: "Dr. Reddy"}),
+(m:MedicineProduct {name: "Medicine A"})
+CREATE (b)-[:MANUFACTURES]->(m)
+
+MATCH (b:MedicineBrand {name: "Cipla"}),
+(m:MedicineProduct {name: "Medicine B"})
+CREATE (b)-[:MANUFACTURES]->(m)
+
+MATCH (b:MedicineBrand {name: "Sun Pharma"}),
+(m:MedicineProduct {name: "Medicine C"})
+CREATE (b)-[:MANUFACTURES]->(m)
+
+MATCH (b:MedicineBrand {name: "Zydus"}),
+(m:MedicineProduct {name: "Medicine D"})
+CREATE (b)-[:MANUFACTURES]->(m)
+
+MATCH (b:MedicineBrand {name: "Lupin"}),
+(m:MedicineProduct {name: "Medicine E"})
+CREATE (b)-[:MANUFACTURES]->(m)
+
+
+Medicines used in different states
+MATCH (m:MedicineProduct {name: "Medicine A"}),
+(s:State {name: "Rajasthan"})
+CREATE (m)-[:USED_IN {usagePercent: 95, usageLevel: "High"}]->(s)
+
+MATCH (m:MedicineProduct {name: "Medicine B"}),
+(s:State {name: "Rajasthan"})
+CREATE (m)-[:USED_IN {usagePercent: 75, usageLevel: "Medium"}]->(s)
+
+MATCH (m:MedicineProduct {name: "Medicine C"}),
+(s:State {name: "Gujarat"})
+CREATE (m)-[:USED_IN {usagePercent: 92, usageLevel: "High"}]->(s)
+
+MATCH (m:MedicineProduct {name: "Medicine D"}),
+(s:State {name: "Gujarat"})
+CREATE (m)-[:USED_IN {usagePercent: 96, usageLevel: "High"}]->(s)
+
+MATCH (m:MedicineProduct {name: "Medicine E"}),
+(s:State {name: "Maharashtra"})
+CREATE (m)-[:USED_IN {usagePercent: 45, usageLevel: "Low"}]->(s)
+
+MATCH (m:MedicineProduct {name: "Medicine A"}),
+(s:State {name: "Karnataka"})
+CREATE (m)-[:USED_IN {usagePercent: 85, usageLevel: "Medium"}]->(s)
+
+MATCH (m:MedicineProduct {name: "Medicine B"}),
+(s:State {name: "Delhi"})
+CREATE (m)-[:USED_IN {usagePercent: 91, usageLevel: "High"}]->(s)
+
+
+Visualize Graph
+MATCH (n)-[r]->(m)
+RETURN n, r, m
+
+
+3. Queries in Cypher
+a. List the names of different medicines considered in your graph.
+MATCH (b:MedicineBrand)
+RETURN b.name
+
+
+b. List the medicines that are highly used in Rajasthan.
+MATCH (m:MedicineProduct)-[r:USED_IN]->(s:State)
+WHERE s.name = "Rajasthan"
+AND r.usagePercent >= 90
+RETURN m.name, r.usagePercent
+
+
+c. List the highly used tablets in Gujarat.
+MATCH (m:MedicineProduct)-[r:USED_IN]->(s:State)
+WHERE s.name = "Gujarat"
+AND m.type = "Tablet"
+AND r.usagePercent >= 90
+RETURN m.name, r.usagePercent
+
+
+d. List the medicine names manufacturing Powder.
+MATCH (b:MedicineBrand)-[:MANUFACTURES]->(m:MedicineProduct)
+WHERE m.type = "Powder"
+RETURN b.name, m.name

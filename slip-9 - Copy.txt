@@ -1,0 +1,195 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Registration Form</title>
+</head>
+<body>
+
+    <h2>College Admission Registration Form</h2>
+
+    <form>
+        <label>Student Name:</label>
+        <input type="text" name="name" required>
+        <br><br>
+
+        <label>Search Course:</label>
+        <input type="search" name="course">
+        <br><br>
+
+        <label>Email:</label>
+        <input type="email" name="email" required>
+        <br><br>
+
+        <label>Date of Birth:</label>
+        <input type="date" name="dob">
+        <br><br>
+
+        <label>Mobile Number:</label>
+        <input type="tel" name="mobile">
+        <br><br>
+
+        <label>Gender:</label>
+        <input type="radio" name="gender" value="Male"> Male
+        <input type="radio" name="gender" value="Female"> Female
+        <br><br>
+
+        <label>Address:</label>
+        <textarea name="address"></textarea>
+        <br><br>
+
+        <label>Upload Photo:</label>
+        <input type="file" name="photo">
+        <br><br>
+
+        <label>Select Course:</label>
+        <select name="course">
+            <option>BSc Computer Science</option>
+            <option>MSc Computer Science</option>
+            <option>BCA</option>
+            <option>MCA</option>
+        </select>
+        <br><br>
+
+        <label>Percentage:</label>
+        <input type="number" name="percentage" min="0" max="100">
+        <br><br>
+
+        <input type="submit" value="Register">
+        <input type="reset" value="Clear">
+    </form>
+
+</body>
+</html>
+
+
+Q2. Model Customer Loan Information System as a Document Database.
+MongoDB Code:
+use CustomerLoanDB
+
+db.createCollection("Customer")
+db.createCollection("Loan")
+
+// Insert 10 Customer documents
+
+db.Customer.insertMany([
+    {customerId: 1, name: "Deepak", address: "Pune"},
+    {customerId: 2, name: "Mr. Patil", address: "Mumbai"},
+    {customerId: 3, name: "Rahul", address: "Pimpri"},
+    {customerId: 4, name: "Dinesh", address: "Nashik"},
+    {customerId: 5, name: "Amit", address: "Pune"},
+    {customerId: 6, name: "Suresh", address: "Pimpri"},
+    {customerId: 7, name: "Mr. Patil", address: "Pune"},
+    {customerId: 8, name: "Karan", address: "Mumbai"},
+    {customerId: 9, name: "Divya", address: "Pimpri"},
+    {customerId: 10, name: "Neha", address: "Nashik"}
+])
+
+// Insert 10 Loan documents
+
+db.Loan.insertMany([
+    {loanId: 101, customerId: 1, loanType: "Home Loan", loan_amt: 500000, city: "Pune"},
+    {loanId: 102, customerId: 2, loanType: "Car Loan", loan_amt: 150000, city: "Mumbai"},
+    {loanId: 103, customerId: 3, loanType: "Personal Loan", loan_amt: 80000, city: "Pimpri"},
+    {loanId: 104, customerId: 4, loanType: "Home Loan", loan_amt: 700000, city: "Nashik"},
+    {loanId: 105, customerId: 5, loanType: "Education Loan", loan_amt: 100000, city: "Pune"},
+    {loanId: 106, customerId: 6, loanType: "Car Loan", loan_amt: 200000, city: "Pimpri"},
+    {loanId: 107, customerId: 7, loanType: "Home Loan", loan_amt: 250000, city: "Pune"},
+    {loanId: 108, customerId: 8, loanType: "Personal Loan", loan_amt: 90000, city: "Mumbai"},
+    {loanId: 109, customerId: 9, loanType: "Home Loan", loan_amt: 600000, city: "Pimpri"},
+    {loanId: 110, customerId: 10, loanType: "Education Loan", loan_amt: 120000, city: "Nashik"}
+])
+
+// a. List all customers whose name starts with D
+
+db.Customer.find({
+    name: /^D/
+})
+
+// b. List names of customers in descending order
+// who have taken a loan from Pimpri city
+
+db.Loan.aggregate([
+    {
+        $match: {
+            city: "Pimpri"
+        }
+    },
+    {
+        $lookup: {
+            from: "Customer",
+            localField: "customerId",
+            foreignField: "customerId",
+            as: "customerDetails"
+        }
+    },
+    {
+        $unwind: "$customerDetails"
+    },
+    {
+        $sort: {
+            "customerDetails.name": -1
+        }
+    },
+    {
+        $project: {
+            _id: 0,
+            name: "$customerDetails.name"
+        }
+    }
+])
+
+// c. Display customer details having maximum loan amount
+
+db.Loan.aggregate([
+    {
+        $sort: {
+            loan_amt: -1
+        }
+    },
+    {
+        $limit: 1
+    },
+    {
+        $lookup: {
+            from: "Customer",
+            localField: "customerId",
+            foreignField: "customerId",
+            as: "customerDetails"
+        }
+    },
+    {
+        $unwind: "$customerDetails"
+    }
+])
+
+// d. Update address of customer named Mr. Patil
+// whose loan amount is greater than 100000
+
+db.Loan.aggregate([
+    {
+        $match: {
+            loan_amt: {$gt: 100000}
+        }
+    },
+    {
+        $lookup: {
+            from: "Customer",
+            localField: "customerId",
+            foreignField: "customerId",
+            as: "customerDetails"
+        }
+    },
+    {
+        $match: {
+            "customerDetails.name": "Mr. Patil"
+        }
+    }
+]).forEach(function(doc) {
+    db.Customer.updateOne(
+        {customerId: doc.customerId},
+        {$set: {address: "Pimpri"}}
+    )
+})
+

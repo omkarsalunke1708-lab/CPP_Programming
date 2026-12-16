@@ -1,0 +1,255 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Contact Form</title>
+
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+
+    <style>
+        body {
+            background-color: #222244;
+        }
+
+        .main {
+            width: 600px;
+            margin: 60px auto;
+            background-color: white;
+            padding: 20px;
+            display: flex;
+        }
+
+        .left {
+            background-color: orange;
+            color: white;
+            padding: 25px;
+            width: 30%;
+        }
+
+        .right {
+            padding: 20px;
+            width: 70%;
+        }
+
+        .btn-submit {
+            background-color: #222244;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="main">
+
+    <div class="left">
+        <h2><span class="glyphicon glyphicon-envelope"></span></h2>
+        <h4>Contact Us</h4>
+        <p>We would love to hear from you!</p>
+    </div>
+
+    <div class="right">
+
+        <form>
+            <div class="form-group">
+                <label>First Name:</label>
+                <input type="text" class="form-control" placeholder="Enter First Name">
+            </div>
+
+            <div class="form-group">
+                <label>Last Name:</label>
+                <input type="text" class="form-control" placeholder="Enter Last Name">
+            </div>
+
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" class="form-control" placeholder="Enter Email">
+            </div>
+
+            <div class="form-group">
+                <label>Comment:</label>
+                <textarea class="form-control" rows="4"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-submit">Submit</button>
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>
+
+
+Q2. Food Service Industry – Neo4j (Cypher)
+
+1. Graph Model
+Labels:
+- Customer
+- FoodService
+- Hotel
+- Order
+Relationships:
+- PLACED_ORDER
+- LISTED_ON
+- RATED
+- RECOMMENDED
+Graph model:
+(Customer)-[:PLACED_ORDER]->(Order)
+
+(Order)-[:LISTED_ON]->(FoodService)
+
+(Order)-[:FROM_HOTEL]->(Hotel)
+
+(Customer)-[:RATED]->(FoodService)
+
+(Customer)-[:RECOMMENDED]->(Hotel)
+
+
+2. Create Nodes
+Create Customer nodes
+CREATE
+(c1:Customer {name: "Aditya"}),
+(c2:Customer {name: "Sneha"}),
+(c3:Customer {name: "Samir"}),
+(c4:Customer {name: "Rahul"}),
+(c5:Customer {name: "Sakshi"})
+
+
+Create FoodService nodes
+CREATE
+(f1:FoodService {name: "Swiggy"}),
+(f2:FoodService {name: "Zomato"})
+
+
+Create Hotel nodes
+CREATE
+(h1:Hotel {name: "Hotel Sai", area: "Pune", rating: 4.5}),
+(h2:Hotel {name: "Hotel Royal", area: "Pune", rating: 4.2}),
+(h3:Hotel {name: "Hotel Taj", area: "Mumbai", rating: 3.8}),
+(h4:Hotel {name: "Hotel Spice", area: "Pune", rating: 4.8}),
+(h5:Hotel {name: "Hotel Green", area: "Mumbai", rating: 4.1})
+
+
+Create Order nodes
+CREATE
+(o1:Order {orderId: 101, orderDate: "2023-01-01", amount: 500}),
+(o2:Order {orderId: 102, orderDate: "2023-01-01", amount: 700}),
+(o3:Order {orderId: 103, orderDate: "2023-01-02", amount: 300}),
+(o4:Order {orderId: 104, orderDate: "2023-01-01", amount: 900}),
+(o5:Order {orderId: 105, orderDate: "2023-01-03", amount: 400})
+
+
+Create Relationships
+Customer places orders
+MATCH (c:Customer {name: "Aditya"}), (o:Order {orderId: 101})
+CREATE (c)-[:PLACED_ORDER]->(o)
+
+MATCH (c:Customer {name: "Sneha"}), (o:Order {orderId: 102})
+CREATE (c)-[:PLACED_ORDER]->(o)
+
+MATCH (c:Customer {name: "Samir"}), (o:Order {orderId: 103})
+CREATE (c)-[:PLACED_ORDER]->(o)
+
+MATCH (c:Customer {name: "Rahul"}), (o:Order {orderId: 104})
+CREATE (c)-[:PLACED_ORDER]->(o)
+
+MATCH (c:Customer {name: "Sakshi"}), (o:Order {orderId: 105})
+CREATE (c)-[:PLACED_ORDER]->(o)
+
+
+Orders through FoodService
+MATCH (o:Order {orderId: 101}), (f:FoodService {name: "Swiggy"})
+CREATE (o)-[:LISTED_ON]->(f)
+
+MATCH (o:Order {orderId: 102}), (f:FoodService {name: "Swiggy"})
+CREATE (o)-[:LISTED_ON]->(f)
+
+MATCH (o:Order {orderId: 103}), (f:FoodService {name: "Zomato"})
+CREATE (o)-[:LISTED_ON]->(f)
+
+MATCH (o:Order {orderId: 104}), (f:FoodService {name: "Swiggy"})
+CREATE (o)-[:LISTED_ON]->(f)
+
+MATCH (o:Order {orderId: 105}), (f:FoodService {name: "Zomato"})
+CREATE (o)-[:LISTED_ON]->(f)
+
+
+Orders from Hotels
+MATCH (o:Order {orderId: 101}), (h:Hotel {name: "Hotel Sai"})
+CREATE (o)-[:FROM_HOTEL]->(h)
+
+MATCH (o:Order {orderId: 102}), (h:Hotel {name: "Hotel Royal"})
+CREATE (o)-[:FROM_HOTEL]->(h)
+
+MATCH (o:Order {orderId: 103}), (h:Hotel {name: "Hotel Taj"})
+CREATE (o)-[:FROM_HOTEL]->(h)
+
+MATCH (o:Order {orderId: 104}), (h:Hotel {name: "Hotel Spice"})
+CREATE (o)-[:FROM_HOTEL]->(h)
+
+MATCH (o:Order {orderId: 105}), (h:Hotel {name: "Hotel Green"})
+CREATE (o)-[:FROM_HOTEL]->(h)
+
+
+Customer ratings
+MATCH (c:Customer {name: "Aditya"}), (f:FoodService {name: "Swiggy"})
+CREATE (c)-[:RATED {stars: 5}]->(f)
+
+MATCH (c:Customer {name: "Sneha"}), (f:FoodService {name: "Swiggy"})
+CREATE (c)-[:RATED {stars: 4}]->(f)
+
+MATCH (c:Customer {name: "Samir"}), (f:FoodService {name: "Zomato"})
+CREATE (c)-[:RATED {stars: 3}]->(f)
+
+
+Hotel recommendations
+MATCH (c:Customer {name: "Aditya"}), (h:Hotel {name: "Hotel Sai"})
+CREATE (c)-[:RECOMMENDED]->(h)
+
+MATCH (c:Customer {name: "Sneha"}), (h:Hotel {name: "Hotel Sai"})
+CREATE (c)-[:RECOMMENDED]->(h)
+
+MATCH (c:Customer {name: "Samir"}), (h:Hotel {name: "Hotel Spice"})
+CREATE (c)-[:RECOMMENDED]->(h)
+
+MATCH (c:Customer {name: "Rahul"}), (h:Hotel {name: "Hotel Sai"})
+CREATE (c)-[:RECOMMENDED]->(h)
+
+MATCH (c:Customer {name: "Sakshi"}), (h:Hotel {name: "Hotel Royal"})
+CREATE (c)-[:RECOMMENDED]->(h)
+
+
+Visualize Graph
+MATCH (n)-[r]->(m)
+RETURN n, r, m
+
+
+3. Queries in Cypher
+a. Count number of customers who placed orders on 1/1/2023.
+MATCH (c:Customer)-[:PLACED_ORDER]->(o:Order)
+WHERE o.orderDate = "2023-01-01"
+RETURN COUNT(DISTINCT c) AS TotalCustomers
+
+
+b. List names of customers whose name starts with S and placed orders using Swiggy.
+MATCH (c:Customer)-[:PLACED_ORDER]->(o:Order)-[:LISTED_ON]->(f:FoodService)
+WHERE c.name STARTS WITH "S"
+AND f.name = "Swiggy"
+RETURN c.name
+
+
+c. List names of hotels with high rating (greater than or equal to 4).
+MATCH (h:Hotel)
+WHERE h.rating >= 4
+RETURN h.name, h.rating
+
+
+d. List the most recommended hotels in Pune area.
+MATCH (c:Customer)-[:RECOMMENDED]->(h:Hotel)
+WHERE h.area = "Pune"
+RETURN h.name, COUNT(c) AS TotalRecommendations
+ORDER BY TotalRecommendations DESC
+LIMIT 1

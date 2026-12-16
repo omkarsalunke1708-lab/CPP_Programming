@@ -1,0 +1,155 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>List of Persons</title>
+
+    <style>
+        table {
+            width: 100%;
+            border: 2px solid black;
+            border-radius: 10px;
+            border-spacing: 0;
+            overflow: hidden;
+        }
+
+        th, td {
+            border: 1px solid black;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .heading {
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <table>
+        <tr>
+            <th colspan="4" class="heading">List of Persons</th>
+        </tr>
+
+        <tr>
+            <th>Srno</th>
+            <th>Person Name</th>
+            <th>Age</th>
+            <th>Country</th>
+        </tr>
+
+        <tr>
+            <td>1</td>
+            <td></td>
+            <td></td>
+            <td></td>
+        </tr>
+
+        <tr>
+            <td>2</td>
+            <td></td>
+            <td></td>
+            <td></td>
+        </tr>
+
+        <tr>
+            <td>3</td>
+            <td></td>
+            <td></td>
+            <td></td>
+        </tr>
+    </table>
+
+</body>
+</html>
+
+
+Q2. Model the Company Project and Employee Database.
+MongoDB Code:
+use CompanyDB
+
+db.createCollection("Project")
+db.createCollection("Employee")
+
+// Insert 5 Project documents
+
+db.Project.insertMany([
+    {projectId: 1, projectName: "Website Project", project_type: "Web Development", duration: 6},
+    {projectId: 2, projectName: "Mobile App", project_type: "Application", duration: 4},
+    {projectId: 3, projectName: "Banking System", project_type: "Software", duration: 8},
+    {projectId: 4, projectName: "E-Commerce", project_type: "Web Development", duration: 3},
+    {projectId: 5, projectName: "Payroll System", project_type: "Software", duration: 5}
+])
+
+// Insert 5 Employee documents
+
+db.Employee.insertMany([
+    {empId: 1, empName: "Mr. Patil", salary: 50000, projectId: 1},
+    {empId: 2, empName: "Rahul", salary: 45000, projectId: 1},
+    {empId: 3, empName: "Amit", salary: 55000, projectId: 2},
+    {empId: 4, empName: "Priya", salary: 60000, projectId: 3},
+    {empId: 5, empName: "Sneha", salary: 48000, projectId: 1}
+])
+
+// a. List all project names where project_type is Web Development
+
+db.Project.find(
+    {project_type: "Web Development"},
+    {projectName: 1, _id: 0}
+)
+
+// b. List all projects with duration greater than 3 months
+
+db.Project.find({
+    duration: {$gt: 3}
+})
+
+// c. Count number of employees working on Website Project
+
+db.Employee.aggregate([
+    {
+        $lookup: {
+            from: "Project",
+            localField: "projectId",
+            foreignField: "projectId",
+            as: "projectDetails"
+        }
+    },
+    {
+        $match: {
+            "projectDetails.projectName": "Website Project"
+        }
+    },
+    {
+        $count: "totalEmployees"
+    }
+])
+
+// d. List names of projects on which Mr. Patil is working
+
+db.Employee.aggregate([
+    {
+        $match: {
+            empName: "Mr. Patil"
+        }
+    },
+    {
+        $lookup: {
+            from: "Project",
+            localField: "projectId",
+            foreignField: "projectId",
+            as: "projectDetails"
+        }
+    },
+    {
+        $unwind: "$projectDetails"
+    },
+    {
+        $project: {
+            _id: 0,
+            projectName: "$projectDetails.projectName"
+        }
+    }
+])

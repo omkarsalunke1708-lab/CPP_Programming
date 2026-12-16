@@ -1,0 +1,120 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bootstrap Grid</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+    <div class="container mt-4">
+        <div class="row">
+
+            <div class="col-md-4 bg-primary text-white p-4">
+                Column 1
+            </div>
+
+            <div class="col-md-4 bg-success text-white p-4">
+                Column 2
+            </div>
+
+            <div class="col-md-4 bg-danger text-white p-4">
+                Column 3
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
+
+
+Q2. Model the Newspaper, Publisher and City system as a Document Database.
+MongoDB Code:
+use NewspaperDB
+
+db.createCollection("City")
+db.createCollection("Publisher")
+db.createCollection("Newspaper")
+
+db.City.insertMany([
+    {cityId: 1, cityName: "Nashik", state: "Maharashtra"},
+    {cityId: 2, cityName: "Pune", state: "Maharashtra"},
+    {cityId: 3, cityName: "Mumbai", state: "Maharashtra"},
+    {cityId: 4, cityName: "Ahmedabad", state: "Gujarat"},
+    {cityId: 5, cityName: "Surat", state: "Gujarat"}
+])
+
+db.Publisher.insertMany([
+    {publisherId: 1, publisherName: "Sakal Publications", state: "Maharashtra"},
+    {publisherId: 2, publisherName: "Lokmat Group", state: "Maharashtra"},
+    {publisherId: 3, publisherName: "Gujarat News Group", state: "Gujarat"},
+    {publisherId: 4, publisherName: "Divya Publications", state: "Gujarat"},
+    {publisherId: 5, publisherName: "Times Group", state: "Maharashtra"}
+])
+
+db.Newspaper.insertMany([
+    {newspaperId: 1, name: "Sakal", language: "Marathi", cityId: 1, publisherId: 1, sale: 50000},
+    {newspaperId: 2, name: "Lokmat", language: "Marathi", cityId: 2, publisherId: 2, sale: 75000},
+    {newspaperId: 3, name: "Times of India", language: "English", cityId: 3, publisherId: 5, sale: 90000},
+    {newspaperId: 4, name: "Gujarat Samachar", language: "Gujarati", cityId: 4, publisherId: 3, sale: 60000},
+    {newspaperId: 5, name: "Divya Bhaskar", language: "Gujarati", cityId: 5, publisherId: 4, sale: 85000}
+])
+
+// a. List all newspapers available in Nashik city
+
+db.Newspaper.aggregate([
+    {
+        $lookup: {
+            from: "City",
+            localField: "cityId",
+            foreignField: "cityId",
+            as: "cityDetails"
+        }
+    },
+    {
+        $match: {
+            "cityDetails.cityName": "Nashik"
+        }
+    }
+])
+
+// b. List all newspapers of Marathi language
+
+db.Newspaper.find({
+    language: "Marathi"
+})
+
+// c. Count number of publishers of Gujarat state
+
+db.Publisher.countDocuments({
+    state: "Gujarat"
+})
+
+// d. Display newspapers with highest sale in Maharashtra state using cursor
+
+var cursor = db.Newspaper.aggregate([
+    {
+        $lookup: {
+            from: "City",
+            localField: "cityId",
+            foreignField: "cityId",
+            as: "cityDetails"
+        }
+    },
+    {
+        $match: {
+            "cityDetails.state": "Maharashtra"
+        }
+    },
+    {
+        $sort: {
+            sale: -1
+        }
+    }
+])
+
+cursor.forEach(printjson)

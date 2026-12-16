@@ -1,0 +1,177 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>3D Text Hover Effect</title>
+
+    <style>
+        body {
+            background-color: lightblue;
+            text-align: center;
+            padding-top: 150px;
+        }
+
+        h1 {
+            font-family: Arial;
+            font-size: 60px;
+            color: blue;
+            transition: 0.5s;
+        }
+
+        h1:hover {
+            color: red;
+            text-shadow: 2px 2px 0 black,
+                         4px 4px 0 gray,
+                         6px 6px 0 darkblue;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Welcome</h1>
+
+</body>
+</html>
+
+
+
+
+Q2. Model Customer, Bank Account, Transactions and Banking Services as a Document Database.
+MongoDB Code:
+use BankingDB
+
+db.createCollection("Branch")
+db.createCollection("Customer")
+db.createCollection("Account")
+db.createCollection("Transaction")
+db.createCollection("Service")
+
+// Insert 5 Branch documents
+
+db.Branch.insertMany([
+    {branchId: 1, branchName: "Pune", city: "Pune"},
+    {branchId: 2, branchName: "Mumbai", city: "Mumbai"},
+    {branchId: 3, branchName: "Nashik", city: "Nashik"},
+    {branchId: 4, branchName: "Nagpur", city: "Nagpur"},
+    {branchId: 5, branchName: "Thane", city: "Thane"}
+])
+
+// Insert 5 Customer documents
+
+db.Customer.insertMany([
+    {customerId: 1, firstName: "Sahil", lastName: "Patil"},
+    {customerId: 2, firstName: "Aditya", lastName: "Kokare"},
+    {customerId: 3, firstName: "Sneha", lastName: "Sharma"},
+    {customerId: 4, firstName: "Rahul", lastName: "Joshi"},
+    {customerId: 5, firstName: "Sanjay", lastName: "More"}
+])
+
+// Insert 5 Account documents
+
+db.Account.insertMany([
+    {accountId: 101, customerId: 1, accountType: "Saving", openDate: ISODate("2020-01-01"), branchId: 1},
+    {accountId: 102, customerId: 2, accountType: "Current", openDate: ISODate("2021-05-10"), branchId: 2},
+    {accountId: 103, customerId: 3, accountType: "Saving", openDate: ISODate("2020-01-01"), branchId: 1},
+    {accountId: 104, customerId: 4, accountType: "Loan", openDate: ISODate("2022-03-15"), branchId: 3},
+    {accountId: 105, customerId: 5, accountType: "Loan", openDate: ISODate("2020-01-01"), branchId: 1}
+])
+
+// Insert 5 Transaction documents
+
+db.Transaction.insertMany([
+    {transactionId: 1, accountId: 101, amount: 5000, type: "Deposit"},
+    {transactionId: 2, accountId: 102, amount: 3000, type: "Withdrawal"},
+    {transactionId: 3, accountId: 103, amount: 7000, type: "Deposit"},
+    {transactionId: 4, accountId: 104, amount: 2000, type: "Loan Payment"},
+    {transactionId: 5, accountId: 105, amount: 4000, type: "Loan Payment"}
+])
+
+// Insert 5 Service documents
+
+db.Service.insertMany([
+    {serviceId: 1, serviceName: "ATM"},
+    {serviceId: 2, serviceName: "Net Banking"},
+    {serviceId: 3, serviceName: "Mobile Banking"},
+    {serviceId: 4, serviceName: "UPI"},
+    {serviceId: 5, serviceName: "Cheque Book"}
+])
+
+// a. List names of all customers whose first name starts with S
+
+db.Customer.find({
+    firstName: /^S/
+})
+
+// b. List customers who opened an account on 1/1/2020 in Pune branch
+
+db.Account.aggregate([
+    {
+        $match: {
+            openDate: {
+                $gte: ISODate("2020-01-01"),
+                $lt: ISODate("2020-01-02")
+            },
+            branchId: 1
+        }
+    },
+    {
+        $lookup: {
+            from: "Customer",
+            localField: "customerId",
+            foreignField: "customerId",
+            as: "customerDetails"
+        }
+    },
+    {
+        $unwind: "$customerDetails"
+    },
+    {
+        $project: {
+            _id: 0,
+            customerName: {
+                $concat: [
+                    "$customerDetails.firstName",
+                    " ",
+                    "$customerDetails.lastName"
+                ]
+            }
+        }
+    }
+])
+
+// c. List names of customers where account type is Saving
+
+db.Account.aggregate([
+    {
+        $match: {
+            accountType: "Saving"
+        }
+    },
+    {
+        $lookup: {
+            from: "Customer",
+            localField: "customerId",
+            foreignField: "customerId",
+            as: "customerDetails"
+        }
+    },
+    {
+        $unwind: "$customerDetails"
+    },
+    {
+        $project: {
+            _id: 0,
+            firstName: "$customerDetails.firstName",
+            lastName: "$customerDetails.lastName"
+        }
+    }
+])
+
+// d. Count total number of loan account holders of Pune branch
+
+db.Account.countDocuments({
+    accountType: "Loan",
+    branchId: 1
+})

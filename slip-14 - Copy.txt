@@ -1,0 +1,153 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Travel Plan Booking</title>
+</head>
+<body>
+
+    <h2>Travel Plan Booking Form</h2>
+
+    <form>
+        Name:
+        <input type="text" name="name" required>
+        <br><br>
+
+        Address:
+        <textarea name="address" rows="3" cols="25"></textarea>
+        <br><br>
+
+        Contact No:
+        <input type="tel" name="contact">
+        <br><br>
+
+        Gender:
+        <input type="radio" name="gender" value="Male"> Male
+        <input type="radio" name="gender" value="Female"> Female
+        <br><br>
+
+        Preferred Season:
+        <input type="checkbox" name="season" value="Summer"> Summer
+        <input type="checkbox" name="season" value="Winter"> Winter
+        <input type="checkbox" name="season" value="Monsoon"> Monsoon
+        <br><br>
+
+        Location Type:
+        <select name="location">
+            <option>Hill Station</option>
+            <option>Beach</option>
+            <option>Historical Place</option>
+            <option>Religious Place</option>
+        </select>
+        <br><br>
+
+        <input type="submit" value="Submit">
+        <input type="reset" value="Reset">
+
+    </form>
+
+</body>
+</html>
+
+
+Q2. Government Scholarship System – Neo4j (Cypher)
+
+1. Graph Model
+Labels:
+- Student
+- Scholarship
+Relationships:
+- APPLIED_FOR
+- BENEFITED_BY
+- RECOMMENDED
+Graph model:
+
+(Student)-[:APPLIED_FOR]->(Scholarship)
+
+(Student)-[:BENEFITED_BY]->(Scholarship)
+
+(Student)-[:RECOMMENDED]->(Student)
+
+
+2. Create Nodes and Relationships
+Create 5 Student nodes
+CREATE
+(s1:Student {id: 1, name: "Aditya", category: "OBC"}),
+(s2:Student {id: 2, name: "Rahul", category: "OBC"}),
+(s3:Student {id: 3, name: "Amit", category: "SC"}),
+(s4:Student {id: 4, name: "Sneha", category: "OBC"}),
+(s5:Student {id: 5, name: "Priya", category: "Open"})
+
+
+Create 5 Scholarship nodes
+CREATE
+(sc1:Scholarship {name: "Post Matric Scholarship", category: "OBC", incomeLimit: 250000}),
+(sc2:Scholarship {name: "Rajarshi Shahu Scholarship", category: "OBC", incomeLimit: 800000}),
+(sc3:Scholarship {name: "SC Scholarship", category: "SC", incomeLimit: 250000}),
+(sc4:Scholarship {name: "Minority Scholarship", category: "Minority", incomeLimit: 200000}),
+(sc5:Scholarship {name: "Merit Scholarship", category: "Open", incomeLimit: 500000})
+
+
+Create relationships
+MATCH (s:Student), (sc:Scholarship)
+WHERE s.id = 1 AND sc.name = "Post Matric Scholarship"
+CREATE (s)-[:APPLIED_FOR]->(sc),
+       (s)-[:BENEFITED_BY {year: "2020-2021"}]->(sc)
+
+MATCH (s:Student), (sc:Scholarship)
+WHERE s.id = 2 AND sc.name = "Post Matric Scholarship"
+CREATE (s)-[:APPLIED_FOR]->(sc),
+       (s)-[:BENEFITED_BY {year: "2020-2021"}]->(sc)
+
+MATCH (s:Student), (sc:Scholarship)
+WHERE s.id = 3 AND sc.name = "SC Scholarship"
+CREATE (s)-[:APPLIED_FOR]->(sc),
+       (s)-[:BENEFITED_BY {year: "2020-2021"}]->(sc)
+
+MATCH (s:Student), (sc:Scholarship)
+WHERE s.id = 4 AND sc.name = "Rajarshi Shahu Scholarship"
+CREATE (s)-[:APPLIED_FOR]->(sc),
+       (s)-[:BENEFITED_BY {year: "2020-2021"}]->(sc)
+
+MATCH (s:Student), (sc:Scholarship)
+WHERE s.id = 5 AND sc.name = "Merit Scholarship"
+CREATE (s)-[:APPLIED_FOR]->(sc),
+       (s)-[:BENEFITED_BY {year: "2020-2021"}]->(sc)
+
+
+Create recommendation relationship
+MATCH (s1:Student {id: 1}),
+      (s2:Student {id: 2})
+CREATE (s1)-[:RECOMMENDED]->(s2)
+
+
+Visualize Graph
+MATCH (s:Student)-[r]->(sc)
+RETURN s, r, sc
+
+
+3. Queries in Cypher
+a. List names of scholarships for OBC category.
+MATCH (sc:Scholarship {category: "OBC"})
+RETURN sc.name
+
+
+b. Count students benefited by Post Matric Scholarship in 2020-2021.
+MATCH (s:Student)-[r:BENEFITED_BY]->(sc:Scholarship)
+WHERE sc.name = "Post Matric Scholarship"
+AND r.year = "2020-2021"
+RETURN COUNT(DISTINCT s) AS TotalStudents
+
+
+c. Update income limit for Rajarshi Shahu Scholarship.
+MATCH (sc:Scholarship {name: "Rajarshi Shahu Scholarship"})
+SET sc.incomeLimit = 1000000
+RETURN sc
+
+
+d. List the most popular scholarship.
+MATCH (s:Student)-[:BENEFITED_BY]->(sc:Scholarship)
+RETURN sc.name, COUNT(DISTINCT s) AS TotalStudents
+ORDER BY TotalStudents DESC
+LIMIT 1

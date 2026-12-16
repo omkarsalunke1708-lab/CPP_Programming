@@ -1,0 +1,166 @@
+// html 
+
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Project Management</title>
+
+<style>
+body {
+    background-color: yellow;
+    font-family: Arial;
+}
+
+h2 {
+    font-size: 6pt;
+    color: red;
+    text-align: center;
+}
+
+form {
+    background-color: turquoise;
+    width: 350px;
+    padding: 20px;
+    margin: auto;
+}
+
+input, select, textarea {
+    margin: 8px;
+    padding: 5px;
+}
+
+button {
+    padding: 8px 20px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Project Management</h2>
+
+<form>
+
+<label>Project Name</label>
+<input type="text" placeholder="Project Name">
+<br>
+
+<label>Assigned To</label>
+<select>
+<option>Er Merry Petision</option>
+<option>John</option>
+<option>David</option>
+</select>
+<br>
+
+<label>Start Date</label>
+<input type="date">
+<br>
+
+<label>End Date</label>
+<input type="date">
+<br>
+
+<label>Priority</label>
+<input type="radio" name="p">High
+<input type="radio" name="p">Average
+<input type="radio" name="p">Low
+<br>
+
+<label>Description</label>
+<textarea></textarea>
+<br>
+
+<button type="submit">Submit</button>
+<button type="reset">Clear</button>
+
+</form>
+
+</body>
+</html>
+
+
+
+// Property and Owner System (MongoDB) – 20 Marks
+
+1. Create Database
+use PropertyDB
+
+
+2. Create Collections
+db.createCollection("Owner")
+db.createCollection("Property")
+
+
+3. Insert Owner Documents
+db.Owner.insertMany([
+{ownerId:1, name:"Mr.Patil", contact:"9876543210"},
+{ownerId:2, name:"Mr.Sharma", contact:"9876543211"},
+{ownerId:3, name:"Mr.Deshmukh", contact:"9876543212"},
+{ownerId:4, name:"Mr.Joshi", contact:"9876543213"},
+{ownerId:5, name:"Mr.Kulkarni", contact:"9876543214"}
+])
+
+4. Insert Property Documents
+db.Property.insertMany([
+{propertyId:101, area:1000, city:"Pune", rate:90000, ownerId:1},
+{propertyId:102, area:1500, city:"Nashik", rate:150000, ownerId:1},
+{propertyId:103, area:1200, city:"Mumbai", rate:200000, ownerId:2},
+{propertyId:104, area:800, city:"Nashik", rate:80000, ownerId:3},
+{propertyId:105, area:2000, city:"Pune", rate:250000, ownerId:4},
+{propertyId:106, area:900, city:"Mumbai", rate:70000, ownerId:5}
+])
+
+5. Solve Queries
+A. Display area-wise property details.
+
+db.Property.find().sort({area:1})
+
+B. Display property owned by Mr.Patil having minimum rate.
+
+db.Property.aggregate([
+{
+    $lookup:{
+        from:"Owner",
+        localField:"ownerId",
+        foreignField:"ownerId",
+        as:"owner"
+    }
+},
+{$unwind:"$owner"},
+{$match:{"owner.name":"Mr.Patil"}},
+{$sort:{rate:1}},
+{$limit:1}
+])
+
+C. Give the details of owner whose property is at Nashik.
+
+db.Property.aggregate([
+{$match:{city:"Nashik"}},
+{
+    $lookup:{
+        from:"Owner",
+        localField:"ownerId",
+        foreignField:"ownerId",
+        as:"owner"
+    }
+},
+{$unwind:"$owner"},
+{
+    $project:{
+        _id:0,
+        name:"$owner.name",
+        contact:"$owner.contact",
+        city:1
+    }
+}
+])
+
+
+D. Display area of property whose rate is less than 100000.
+
+db.Property.find(
+{rate:{$lt:100000}},
+{_id:0, area:1}
+)

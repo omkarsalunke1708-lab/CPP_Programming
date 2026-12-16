@@ -1,0 +1,203 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Registration</title>
+</head>
+<body>
+
+    <h2>Departmental Store - Customer Registration</h2>
+
+    <form>
+        Name:
+        <input type="text" name="name" required>
+        <br><br>
+
+        Contact No:
+        <input type="tel" name="contact">
+        <br><br>
+
+        Gender:
+        <input type="radio" name="gender" value="Male"> Male
+        <input type="radio" name="gender" value="Female"> Female
+        <br><br>
+
+        Preferred Days of Purchasing:
+        <input type="checkbox" name="days" value="Monday"> Monday
+        <input type="checkbox" name="days" value="Wednesday"> Wednesday
+        <input type="checkbox" name="days" value="Sunday"> Sunday
+        <br><br>
+
+        Favorite Item:
+        <select name="item">
+            <option>Clothes</option>
+            <option>Groceries</option>
+            <option>Electronics</option>
+            <option>Footwear</option>
+        </select>
+        <br><br>
+
+        Suggestions:
+        <textarea name="suggestions" rows="4" cols="30"></textarea>
+        <br><br>
+
+        <input type="submit" value="Submit">
+        <input type="reset" value="Reset">
+
+    </form>
+
+</body>
+</html>
+
+
+Q2. Online Movie Information – MongoDB
+Create database and collections
+use MovieDB
+
+db.createCollection("Actor")
+db.createCollection("Producer")
+db.createCollection("Movie")
+
+
+Insert 5 documents in Actor collection
+db.Actor.insertMany([
+    {actorId: 1, name: "Akshay Kumar", age: 55},
+    {actorId: 2, name: "Ajay Devgn", age: 54},
+    {actorId: 3, name: "Salman Khan", age: 58},
+    {actorId: 4, name: "Ranbir Kapoor", age: 41},
+    {actorId: 5, name: "Katrina Kaif", age: 40}
+])
+
+
+Insert 5 documents in Producer collection
+db.Producer.insertMany([
+    {producerId: 1, name: "Karan Johar", year: 2023},
+    {producerId: 2, name: "Sajid Nadiadwala", year: 2023},
+    {producerId: 3, name: "Aditya Chopra", year: 2022},
+    {producerId: 4, name: "Rohit Shetty", year: 2023},
+    {producerId: 5, name: "Aamir Khan", year: 2022}
+])
+
+
+Insert 5 documents in Movie collection
+db.Movie.insertMany([
+    {
+        movieId: 101,
+        name: "Housefull 4",
+        budget: 150,
+        year: 2023,
+        producerIds: [1, 2],
+        actors: [
+            {name: "Akshay Kumar", role: "Jolly"},
+            {name: "Riteish Deshmukh", role: "Roy"}
+        ]
+    },
+    {
+        movieId: 102,
+        name: "Singham",
+        budget: 100,
+        year: 2023,
+        producerIds: [4],
+        actors: [
+            {name: "Ajay Devgn", role: "Bajirao"},
+            {name: "Akshay Kumar", role: "Guest"}
+        ]
+    },
+    {
+        movieId: 103,
+        name: "Tiger 3",
+        budget: 300,
+        year: 2023,
+        producerIds: [2, 5],
+        actors: [
+            {name: "Salman Khan", role: "Tiger"},
+            {name: "Katrina Kaif", role: "Zoya"}
+        ]
+    },
+    {
+        movieId: 104,
+        name: "Brahmastra",
+        budget: 250,
+        year: 2022,
+        producerIds: [1],
+        actors: [
+            {name: "Ranbir Kapoor", role: "Shiva"},
+            {name: "Akshay Kumar", role: "Guest"}
+        ]
+    },
+    {
+        movieId: 105,
+        name: "Dhoom 3",
+        budget: 200,
+        year: 2022,
+        producerIds: [3],
+        actors: [
+            {name: "Aamir Khan", role: "Sahir"},
+            {name: "Katrina Kaif", role: "Aaliya"}
+        ]
+    }
+])
+
+
+Queries
+a. List the names of movies with the highest budget.
+db.Movie.find(
+    {budget: {$eq: db.Movie.find().sort({budget: -1}).limit(1).toArray()[0].budget}},
+    {name: 1, _id: 0}
+)
+
+
+b. Display details of producers who have produced more than one movie in a year.
+db.Movie.aggregate([
+    {$unwind: "$producerIds"},
+    {
+        $group: {
+            _id: {
+                producerId: "$producerIds",
+                year: "$year"
+            },
+            movieCount: {$sum: 1}
+        }
+    },
+    {$match: {movieCount: {$gt: 1}}},
+    {
+        $lookup: {
+            from: "Producer",
+            localField: "_id.producerId",
+            foreignField: "producerId",
+            as: "producer"
+        }
+    },
+    {$unwind: "$producer"},
+    {$project: {producer: 1, year: "$_id.year", movieCount: 1, _id: 0}}
+])
+
+
+c. List names of actors who have acted in at least one movie in which Akshay has acted.
+db.Movie.aggregate([
+    {$unwind: "$actors"},
+    {
+        $group: {
+            _id: "$actors.name",
+            movies: {$addToSet: "$name"}
+        }
+    },
+    {
+        $match: {
+            movies: {
+                $in: db.Movie.distinct("name", {
+                    "actors.name": "Akshay Kumar"
+                })
+            }
+        }
+    },
+    {$project: {name: "$_id", _id: 0}}
+])
+
+
+d. List names of movies produced by more than one producer.
+db.Movie.find(
+    {producerIds: {$exists: true, $not: {$size: 1}}},
+    {name: 1, _id: 0}
+)

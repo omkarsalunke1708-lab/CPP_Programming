@@ -1,0 +1,190 @@
+// html
+
+1. index.html
+
+<html>
+<head>
+    <title>Company Website</title>
+</head>
+
+<frameset rows="20%,20%,60%">
+    <frame src="company.html" name="top">
+    <frame src="departments.html" name="middle">
+    <frame src="default.html" name="bottom">
+</frameset>
+
+</html>
+
+
+2. company.html
+
+<html>
+<body bgcolor="lightblue">
+    <center>
+        <h1>ABC Company</h1>
+    </center>
+</body>
+</html>
+
+
+3. departments.html
+
+<html>
+<body bgcolor="lightyellow">
+    <center>
+        <h3>Departments</h3>
+
+        <a href="sales.html" target="bottom">Sales</a><br>
+        <a href="hr.html" target="bottom">HR</a><br>
+        <a href="it.html" target="bottom">IT</a><br>
+        <a href="finance.html" target="bottom">Finance</a>
+    </center>
+</body>
+</html>
+
+
+4. default.html
+
+<html>
+<body>
+    <center>
+        <h2>Welcome to ABC Company</h2>
+        <p>Select any department to view its information.</p>
+    </center>
+</body>
+</html>
+
+5. sales.html
+
+<html>
+<body>
+    <h2>Sales Department</h2>
+    <p>This department handles company sales.</p>
+</body>
+</html>
+
+6. hr.html
+
+<html>
+<body>
+    <h2>HR Department</h2>
+    <p>This department manages employees.</p>
+</body>
+</html>
+
+7. it.html
+
+<html>
+<body>
+    <h2>IT Department</h2>
+    <p>This department manages computer systems.</p>
+</body>
+</html>
+
+8. finance.html
+
+<html>
+<body>
+    <h2>Finance Department</h2>
+    <p>This department manages company accounts.</p>
+</body>
+</html>
+
+
+Q2. Sales System – MongoDB
+Create database and collections
+use SalesDB
+
+db.createCollection("Product")
+db.createCollection("Customer")
+db.createCollection("Orders")
+db.createCollection("Invoice")
+
+
+Insert 5 documents in Product collection
+db.Product.insertMany([
+    {productId: 1, name: "Laptop", price: 55000, stock: 10},
+    {productId: 2, name: "Mobile", price: 20000, stock: 15},
+    {productId: 3, name: "Keyboard", price: 1500, stock: 30},
+    {productId: 4, name: "Monitor", price: 12000, stock: 8},
+    {productId: 5, name: "Mouse", price: 800, stock: 25}
+])
+
+
+Insert 5 documents in Customer collection
+db.Customer.insertMany([
+    {customerId: 1, name: "Mr. Rajiv", city: "Pune"},
+    {customerId: 2, name: "Mr. Amit", city: "Mumbai"},
+    {customerId: 3, name: "Mr. Rahul", city: "Nashik"},
+    {customerId: 4, name: "Mr. Sameer", city: "Pune"},
+    {customerId: 5, name: "Mr. Akash", city: "Mumbai"}
+])
+
+
+Insert 5 documents in Orders collection
+db.Orders.insertMany([
+    {orderId: 101, customerId: 1, customerName: "Mr. Rajiv", product: "Laptop", quantity: 1, value: 55000},
+    {orderId: 102, customerId: 2, customerName: "Mr. Amit", product: "Mobile", quantity: 1, value: 20000},
+    {orderId: 103, customerId: 1, customerName: "Mr. Rajiv", product: "Monitor", quantity: 2, value: 24000},
+    {orderId: 104, customerId: 3, customerName: "Mr. Rahul", product: "Keyboard", quantity: 2, value: 3000},
+    {orderId: 105, customerId: 4, customerName: "Mr. Sameer", product: "Laptop", quantity: 1, value: 55000}
+])
+
+
+Insert 5 documents in Invoice collection
+db.Invoice.insertMany([
+    {invoiceId: 501, orderId: 101, amount: 55000, status: "Generated"},
+    {invoiceId: 502, orderId: 102, amount: 20000, status: "Generated"},
+    {invoiceId: 503, orderId: 103, amount: 24000, status: "Generated"},
+    {invoiceId: 504, orderId: 104, amount: 3000, status: "Generated"},
+    {invoiceId: 505, orderId: 105, amount: 55000, status: "Generated"}
+])
+
+
+For the unprocessed-order query below, we will remove one invoice to represent an order that has not been processed.
+db.Invoice.deleteOne({orderId: 105})
+
+
+Queries
+a. List all products in the inventory.
+db.Product.find()
+
+
+b. List details of orders with value greater than 20000.
+db.Orders.find({value: {$gt: 20000}})
+
+
+c. List all orders which have not been processed (invoice not generated).
+db.Orders.aggregate([
+    {
+        $lookup: {
+            from: "Invoice",
+            localField: "orderId",
+            foreignField: "orderId",
+            as: "invoice"
+        }
+    },
+    {
+        $match: {
+            invoice: {$eq: []}
+        }
+    }
+])
+
+
+d. List all orders along with their invoice for Mr. Rajiv.
+db.Orders.aggregate([
+    {
+        $match: {
+            customerName: "Mr. Rajiv"
+        }
+    },
+    {
+        $lookup: {
+            from: "Invoice",
+            localField: "orderId",
+            foreignField: "orderId",
+            as: "invoice"
+        }
+    }
+])

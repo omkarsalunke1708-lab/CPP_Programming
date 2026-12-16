@@ -1,0 +1,228 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CSS Box Model</title>
+
+    <style>
+        .outer {
+            width: 300px;
+            height: 300px;
+            background-color: coral;
+            border: 3px solid black;
+            padding: 25px;
+            margin: 20px auto;
+        }
+
+        .middle {
+            width: 180px;
+            height: 130px;
+            background-color: yellow;
+            border: 3px solid black;
+            padding: 20px;
+            margin: 0 auto;
+        }
+
+        .inner {
+            border: 2px solid black;
+            padding: 8px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="outer">
+
+        <div class="middle">
+
+            <div class="inner">
+                M.Sc (Computer Sci)
+            </div>
+
+            <div class="inner">
+                Academic Year 2023-24
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
+
+Q2. Books and Publisher – Neo4j (Cypher)
+1. Graph Model
+Labels:
+- Author
+- Book
+- Publisher
+- Reader
+Relationships:
+- WROTE
+- PUBLISHED_BY
+- READ
+- REVIEWED
+- RECOMMENDED
+Graph model:
+(Author)-[:WROTE]->(Book)
+
+(Book)-[:PUBLISHED_BY]->(Publisher)
+
+(Reader)-[:READ]->(Book)
+
+(Reader)-[:REVIEWED {rating}]->(Book)
+
+(Reader)-[:RECOMMENDED]->(Book)
+
+
+2. Create Nodes
+Create 5 Author nodes
+CREATE
+(a1:Author {name: "Stan Lee"}),
+(a2:Author {name: "J.K. Rowling"}),
+(a3:Author {name: "R.K. Narayan"}),
+(a4:Author {name: "Ruskin Bond"}),
+(a5:Author {name: "Amar Chitra Katha"})
+
+
+Create 5 Book nodes
+CREATE
+(b1:Book {name: "Spider Man", type: "Comics"}),
+(b2:Book {name: "Harry Potter", type: "Fantasy"}),
+(b3:Book {name: "Malgudi Days", type: "Fiction"}),
+(b4:Book {name: "The Blue Umbrella", type: "Fiction"}),
+(b5:Book {name: "Mahabharata", type: "Comics"})
+
+
+Create 5 Publisher nodes
+CREATE
+(p1:Publisher {name: "Sage Publications"}),
+(p2:Publisher {name: "National Publishers"}),
+(p3:Publisher {name: "Navneet Publications"}),
+(p4:Publisher {name: "Penguin Books"}),
+(p5:Publisher {name: "Oxford Publishers"})
+
+
+Create 5 Reader nodes
+CREATE
+(r1:Reader {name: "Aditya"}),
+(r2:Reader {name: "Rahul"}),
+(r3:Reader {name: "Sneha"}),
+(r4:Reader {name: "Amit"}),
+(r5:Reader {name: "Priya"})
+
+
+Create Relationships
+Authors wrote books
+MATCH (a:Author {name: "Stan Lee"}), (b:Book {name: "Spider Man"})
+CREATE (a)-[:WROTE]->(b)
+
+MATCH (a:Author {name: "J.K. Rowling"}), (b:Book {name: "Harry Potter"})
+CREATE (a)-[:WROTE]->(b)
+
+MATCH (a:Author {name: "R.K. Narayan"}), (b:Book {name: "Malgudi Days"})
+CREATE (a)-[:WROTE]->(b)
+
+MATCH (a:Author {name: "Ruskin Bond"}), (b:Book {name: "The Blue Umbrella"})
+CREATE (a)-[:WROTE]->(b)
+
+MATCH (a:Author {name: "Amar Chitra Katha"}), (b:Book {name: "Mahabharata"})
+CREATE (a)-[:WROTE]->(b)
+
+
+Books published by publishers
+MATCH (b:Book {name: "Spider Man"}), (p:Publisher {name: "Sage Publications"})
+CREATE (b)-[:PUBLISHED_BY]->(p)
+
+MATCH (b:Book {name: "Harry Potter"}), (p:Publisher {name: "Penguin Books"})
+CREATE (b)-[:PUBLISHED_BY]->(p)
+
+MATCH (b:Book {name: "Malgudi Days"}), (p:Publisher {name: "National Publishers"})
+CREATE (b)-[:PUBLISHED_BY]->(p)
+
+MATCH (b:Book {name: "The Blue Umbrella"}), (p:Publisher {name: "Oxford Publishers"})
+CREATE (b)-[:PUBLISHED_BY]->(p)
+
+MATCH (b:Book {name: "Mahabharata"}), (p:Publisher {name: "Sage Publications"})
+CREATE (b)-[:PUBLISHED_BY]->(p)
+
+
+Readers read books
+MATCH (r:Reader {name: "Aditya"}), (b:Book {name: "Spider Man"})
+CREATE (r)-[:READ]->(b)
+
+MATCH (r:Reader {name: "Rahul"}), (b:Book {name: "Spider Man"})
+CREATE (r)-[:READ]->(b)
+
+MATCH (r:Reader {name: "Sneha"}), (b:Book {name: "Harry Potter"})
+CREATE (r)-[:READ]->(b)
+
+MATCH (r:Reader {name: "Amit"}), (b:Book {name: "Malgudi Days"})
+CREATE (r)-[:READ]->(b)
+
+MATCH (r:Reader {name: "Priya"}), (b:Book {name: "Mahabharata"})
+CREATE (r)-[:READ]->(b)
+
+
+Readers give ratings
+MATCH (r:Reader {name: "Aditya"}), (b:Book {name: "Spider Man"})
+CREATE (r)-[:REVIEWED {rating: 5}]->(b)
+
+MATCH (r:Reader {name: "Rahul"}), (b:Book {name: "Spider Man"})
+CREATE (r)-[:REVIEWED {rating: 4}]->(b)
+
+MATCH (r:Reader {name: "Sneha"}), (b:Book {name: "Harry Potter"})
+CREATE (r)-[:REVIEWED {rating: 3}]->(b)
+
+MATCH (r:Reader {name: "Amit"}), (b:Book {name: "Malgudi Days"})
+CREATE (r)-[:REVIEWED {rating: 2}]->(b)
+
+MATCH (r:Reader {name: "Priya"}), (b:Book {name: "Mahabharata"})
+CREATE (r)-[:REVIEWED {rating: 5}]->(b)
+
+
+Readers recommend books
+MATCH (r:Reader {name: "Aditya"}), (b:Book {name: "Spider Man"})
+CREATE (r)-[:RECOMMENDED]->(b)
+
+MATCH (r:Reader {name: "Rahul"}), (b:Book {name: "Spider Man"})
+CREATE (r)-[:RECOMMENDED]->(b)
+
+MATCH (r:Reader {name: "Sneha"}), (b:Book {name: "Harry Potter"})
+CREATE (r)-[:RECOMMENDED]->(b)
+
+
+Visualize Graph
+MATCH (n)-[r]->(m)
+RETURN n, r, m
+
+
+3. Queries in Cypher
+a. List the names of authors who wrote Comics.
+MATCH (a:Author)-[:WROTE]->(b:Book)
+WHERE b.type = "Comics"
+RETURN a.name
+
+
+b. Count number of readers of Spider Man book published by Sage.
+MATCH (r:Reader)-[:READ]->(b:Book)-[:PUBLISHED_BY]->(p:Publisher)
+WHERE b.name = "Spider Man"
+AND p.name = "Sage Publications"
+RETURN COUNT(DISTINCT r) AS TotalReaders
+
+
+c. List all publishers whose name starts with N.
+MATCH (p:Publisher)
+WHERE p.name STARTS WITH "N"
+RETURN p.name
+
+
+d. List names of people who gave a rating of 3 or more for Spider Man book.
+MATCH (r:Reader)-[rev:REVIEWED]->(b:Book)
+WHERE b.name = "Spider Man"
+AND rev.rating >= 3
+RETURN r.name

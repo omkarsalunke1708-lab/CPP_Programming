@@ -1,0 +1,169 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bootstrap Table</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+    <div class="container mt-4">
+        <h2>Student Information</h2>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Email ID</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>Aditya</td>
+                    <td>Kokare</td>
+                    <td>aditya@gmail.com</td>
+                </tr>
+                <tr>
+                    <td>Rahul</td>
+                    <td>Patil</td>
+                    <td>rahul@gmail.com</td>
+                </tr>
+                <tr>
+                    <td>Amit</td>
+                    <td>Sharma</td>
+                    <td>amit@gmail.com</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>
+
+
+
+Q2. Model the Hospital Information System as a Document Database.
+MongoDB Code:
+use HospitalDB
+
+db.createCollection("Hospital")
+db.createCollection("Specialization")
+db.createCollection("Person")
+db.createCollection("Doctor")
+
+// Insert 10 Hospital documents
+
+db.Hospital.insertMany([
+    {hospitalId: 1, name: "City Care Hospital", city: "Nashik", specializations: ["Pediatric", "Gynaec"], rating: 4.5},
+    {hospitalId: 2, name: "Life Care Hospital", city: "Nashik", specializations: ["Orthopedic", "Cardiology"], rating: 4.2},
+    {hospitalId: 3, name: "Sai Hospital", city: "Pune", specializations: ["Pediatric", "Orthopedic"], rating: 4.7},
+    {hospitalId: 4, name: "Om Hospital", city: "Mumbai", specializations: ["Gynaec"], rating: 3.8},
+    {hospitalId: 5, name: "Care Plus Hospital", city: "Nashik", specializations: ["Cardiology"], rating: 4.8},
+    {hospitalId: 6, name: "Shree Hospital", city: "Pune", specializations: ["Pediatric"], rating: 4.1},
+    {hospitalId: 7, name: "Ashoka Hospital", city: "Mumbai", specializations: ["Orthopedic"], rating: 4.3},
+    {hospitalId: 8, name: "Lotus Hospital", city: "Nashik", specializations: ["Gynaec", "Pediatric"], rating: 4.6},
+    {hospitalId: 9, name: "Metro Hospital", city: "Pune", specializations: ["Cardiology"], rating: 3.9},
+    {hospitalId: 10, name: "Health First Hospital", city: "Nashik", specializations: ["Orthopedic"], rating: 4.4}
+])
+
+// Insert 10 Specialization documents
+
+db.Specialization.insertMany([
+    {specId: 1, name: "Pediatric"},
+    {specId: 2, name: "Gynaec"},
+    {specId: 3, name: "Orthopedic"},
+    {specId: 4, name: "Cardiology"},
+    {specId: 5, name: "Neurology"},
+    {specId: 6, name: "Dermatology"},
+    {specId: 7, name: "ENT"},
+    {specId: 8, name: "Dental"},
+    {specId: 9, name: "Oncology"},
+    {specId: 10, name: "Ophthalmology"}
+])
+
+// Insert 10 Person documents
+
+db.Person.insertMany([
+    {personId: 1, name: "Amit", hospitalId: 1, review: "Excellent", rating: 5},
+    {personId: 2, name: "Rahul", hospitalId: 2, review: "Good", rating: 4},
+    {personId: 3, name: "Priya", hospitalId: 3, review: "Very Good", rating: 5},
+    {personId: 4, name: "Sneha", hospitalId: 4, review: "Average", rating: 3},
+    {personId: 5, name: "Rohan", hospitalId: 5, review: "Excellent", rating: 5},
+    {personId: 6, name: "Neha", hospitalId: 6, review: "Good", rating: 4},
+    {personId: 7, name: "Karan", hospitalId: 7, review: "Good", rating: 4},
+    {personId: 8, name: "Pooja", hospitalId: 8, review: "Excellent", rating: 5},
+    {personId: 9, name: "Sahil", hospitalId: 9, review: "Average", rating: 3},
+    {personId: 10, name: "Meera", hospitalId: 10, review: "Very Good", rating: 4}
+])
+
+// Insert 10 Doctor documents
+
+db.Doctor.insertMany([
+    {doctorId: 1, name: "Dr. Deshmukh", hospitalIds: [1, 3]},
+    {doctorId: 2, name: "Dr. Patil", hospitalIds: [2, 4]},
+    {doctorId: 3, name: "Dr. Sharma", hospitalIds: [5, 6]},
+    {doctorId: 4, name: "Dr. Joshi", hospitalIds: [7]},
+    {doctorId: 5, name: "Dr. Kulkarni", hospitalIds: [8, 9]},
+    {doctorId: 6, name: "Dr. Mehta", hospitalIds: [10]},
+    {doctorId: 7, name: "Dr. Khan", hospitalIds: [1, 5]},
+    {doctorId: 8, name: "Dr. Rao", hospitalIds: [2, 6]},
+    {doctorId: 9, name: "Dr. More", hospitalIds: [3, 7]},
+    {doctorId: 10, name: "Dr. Shah", hospitalIds: [4, 8]}
+])
+
+// a. List hospital names with Pediatric specialization
+
+db.Hospital.find(
+    {specializations: "Pediatric"},
+    {name: 1, _id: 0}
+)
+
+// b. List names of all hospitals located in Nashik city
+
+db.Hospital.find(
+    {city: "Nashik"},
+    {name: 1, _id: 0}
+)
+
+// c. List names of hospitals where Dr. Deshmukh visits
+
+db.Doctor.aggregate([
+    {
+        $match: {
+            name: "Dr. Deshmukh"
+        }
+    },
+    {
+        $unwind: "$hospitalIds"
+    },
+    {
+        $lookup: {
+            from: "Hospital",
+            localField: "hospitalIds",
+            foreignField: "hospitalId",
+            as: "hospitalDetails"
+        }
+    },
+    {
+        $unwind: "$hospitalDetails"
+    },
+    {
+        $project: {
+            _id: 0,
+            hospitalName: "$hospitalDetails.name"
+        }
+    }
+])
+
+// d. List names of hospitals whose rating >= 4
+
+db.Hospital.find(
+    {rating: {$gte: 4}},
+    {name: 1, rating: 1, _id: 0}
+)
+
+

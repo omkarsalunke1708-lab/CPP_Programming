@@ -1,0 +1,201 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CSS Transition Effect</title>
+
+    <style>
+        body {
+            text-align: center;
+            margin-top: 100px;
+        }
+
+        .box {
+            width: 150px;
+            height: 150px;
+            background-color: blue;
+            margin: auto;
+
+            transition-property: width, height, background-color;
+            transition-duration: 2s;
+            transition-delay: 1s;
+        }
+
+        .box:hover {
+            width: 300px;
+            height: 200px;
+            background-color: red;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>CSS Transition Effect</h2>
+
+    <div class="box"></div>
+
+</body>
+</html>
+
+
+Q2. Model Online Shopping Information as a Document Database.
+MongoDB Code:
+use OnlineShoppingDB
+
+db.createCollection("Customer")
+db.createCollection("Brand")
+db.createCollection("Product")
+db.createCollection("Purchase")
+db.createCollection("Review")
+
+// Insert 5 Customer documents
+
+db.Customer.insertMany([
+    {customerId: 1, name: "Aditya", city: "Pune"},
+    {customerId: 2, name: "Rahul", city: "Mumbai"},
+    {customerId: 3, name: "Sneha", city: "Pune"},
+    {customerId: 4, name: "Amit", city: "Nashik"},
+    {customerId: 5, name: "Priya", city: "Mumbai"}
+])
+
+// Insert 5 Brand documents
+
+db.Brand.insertMany([
+    {brandId: 1, brandName: "Samsung", rating: 4.5},
+    {brandId: 2, brandName: "Apple", rating: 4.8},
+    {brandId: 3, brandName: "Dell", rating: 4.2},
+    {brandId: 4, brandName: "HP", rating: 4.0},
+    {brandId: 5, brandName: "Lenovo", rating: 4.6}
+])
+
+// Insert 5 Product documents
+
+db.Product.insertMany([
+    {productId: 1, productName: "Mobile", brandId: 1, warranty: "1 Year", rating: 4.5},
+    {productId: 2, productName: "iPhone", brandId: 2, warranty: "1 Year", rating: 4.9},
+    {productId: 3, productName: "Laptop", brandId: 3, warranty: "2 Years", rating: 4.3},
+    {productId: 4, productName: "Printer", brandId: 4, warranty: "1 Year", rating: 4.1},
+    {productId: 5, productName: "Tablet", brandId: 5, warranty: "2 Years", rating: 4.6}
+])
+
+// Insert 5 Purchase documents
+
+db.Purchase.insertMany([
+    {purchaseId: 101, customerId: 1, productId: 1, purchaseDate: ISODate("2023-08-15"), billamt: 25000},
+    {purchaseId: 102, customerId: 2, productId: 2, purchaseDate: ISODate("2023-08-15"), billamt: 85000},
+    {purchaseId: 103, customerId: 3, productId: 3, purchaseDate: ISODate("2023-08-20"), billamt: 65000},
+    {purchaseId: 104, customerId: 4, productId: 4, purchaseDate: ISODate("2023-08-25"), billamt: 15000},
+    {purchaseId: 105, customerId: 5, productId: 5, purchaseDate: ISODate("2023-09-01"), billamt: 55000}
+])
+
+// Insert 5 Review documents
+
+db.Review.insertMany([
+    {reviewId: 1, customerId: 1, brandId: 1, productId: 1, rating: 4},
+    {reviewId: 2, customerId: 2, brandId: 2, productId: 2, rating: 5},
+    {reviewId: 3, customerId: 3, brandId: 3, productId: 3, rating: 4},
+    {reviewId: 4, customerId: 4, brandId: 4, productId: 4, rating: 3},
+    {reviewId: 5, customerId: 5, brandId: 5, productId: 5, rating: 5}
+])
+
+// a. List names of products whose warranty period is one year
+
+db.Product.find(
+    {warranty: "1 Year"},
+    {productName: 1, _id: 0}
+)
+
+// b. List customers who have done purchase on 15/08/2023
+
+db.Purchase.aggregate([
+    {
+        $match: {
+            purchaseDate: ISODate("2023-08-15")
+        }
+    },
+    {
+        $lookup: {
+            from: "Customer",
+            localField: "customerId",
+            foreignField: "customerId",
+            as: "customerDetails"
+        }
+    },
+    {
+        $unwind: "$customerDetails"
+    },
+    {
+        $project: {
+            _id: 0,
+            customerDetails: 1
+        }
+    }
+])
+
+// c. Display names of products with brand having highest rating
+
+db.Brand.aggregate([
+    {
+        $sort: {
+            rating: -1
+        }
+    },
+    {
+        $limit: 1
+    },
+    {
+        $lookup: {
+            from: "Product",
+            localField: "brandId",
+            foreignField: "brandId",
+            as: "products"
+        }
+    },
+    {
+        $unwind: "$products"
+    },
+    {
+        $project: {
+            _id: 0,
+            brandName: 1,
+            productName: "$products.productName",
+            rating: 1
+        }
+    }
+])
+
+// d. Display customers who stay in Pune city
+// and bill amount is greater than 50000
+
+db.Purchase.aggregate([
+    {
+        $match: {
+            billamt: {$gt: 50000}
+        }
+    },
+    {
+        $lookup: {
+            from: "Customer",
+            localField: "customerId",
+            foreignField: "customerId",
+            as: "customerDetails"
+        }
+    },
+    {
+        $unwind: "$customerDetails"
+    },
+    {
+        $match: {
+            "customerDetails.city": "Pune"
+        }
+    },
+    {
+        $project: {
+            _id: 0,
+            name: "$customerDetails.name",
+            city: "$customerDetails.city",
+            billamt: 1
+        }
+    }
+])

@@ -1,0 +1,286 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Download Progress</title>
+
+    <style>
+        .container {
+            width: 400px;
+            margin: 100px auto;
+            text-align: center;
+        }
+
+        .progress {
+            width: 100%;
+            height: 30px;
+            background-color: lightgray;
+            margin-top: 20px;
+        }
+
+        .bar {
+            width: 0%;
+            height: 30px;
+            background-color: green;
+            color: white;
+            line-height: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <button onclick="startDownload()">Start Download</button>
+
+        <div class="progress">
+            <div class="bar" id="bar">0%</div>
+        </div>
+
+    </div>
+
+    <script>
+        var timer;
+
+        function startDownload() {
+
+            clearInterval(timer);
+
+            var value = 0;
+            var bar = document.getElementById("bar");
+
+            bar.style.width = "0%";
+            bar.innerHTML = "0%";
+
+            timer = setInterval(function() {
+
+                value = value + 5;
+
+                bar.style.width = value + "%";
+                bar.innerHTML = value + "%";
+
+                if (value >= 100) {
+                    clearInterval(timer);
+                    alert("Download completed");
+                }
+
+            }, 1000);
+        }
+    </script>
+
+</body>
+</html>
+
+
+Q2. Nursery Management System – Neo4j (Cypher)
+1. Graph Model
+Labels:
+- Customer
+- Plant
+- Supplier
+- Fertilizer
+- Product
+- NurseryApp
+Relationships:
+- PURCHASED
+- SUPPLIES
+- RATED
+- RECOMMENDED
+- VISITED
+- USES
+Graph model:
+(Customer)-[:PURCHASED {quantity, date}]->(Plant)
+
+(Supplier)-[:SUPPLIES]->(Plant)
+
+(Customer)-[:PURCHASED]->(Fertilizer)
+
+(Customer)-[:PURCHASED]->(Product)
+
+(Customer)-[:VISITED]->(NurseryApp)
+
+(Customer)-[:USES]->(NurseryApp)
+
+(Customer)-[:RATED {rating}]->(NurseryApp)
+
+(Customer)-[:RECOMMENDED]->(NurseryApp)
+
+
+2. Create Nodes
+Create 5 Plant nodes
+CREATE
+(p1:Plant {name: "Rose", type: "Flowering", flowering: true}),
+(p2:Plant {name: "Jasmine", type: "Flowering", flowering: true}),
+(p3:Plant {name: "Money Plant", type: "Indoor", flowering: false}),
+(p4:Plant {name: "Bougainvillea", type: "Creepers", flowering: true}),
+(p5:Plant {name: "Mango", type: "Fruit", flowering: false})
+
+
+Create 5 Supplier nodes
+CREATE
+(s1:Supplier {name: "Green Nursery"}),
+(s2:Supplier {name: "Nature Plants"}),
+(s3:Supplier {name: "Shree Nursery"}),
+(s4:Supplier {name: "Plant World"}),
+(s5:Supplier {name: "Garden House"})
+
+
+Create 5 Customer nodes
+CREATE
+(c1:Customer {name: "Aditya"}),
+(c2:Customer {name: "Rahul"}),
+(c3:Customer {name: "Sneha"}),
+(c4:Customer {name: "Amit"}),
+(c5:Customer {name: "Priya"})
+
+
+Create Fertilizer nodes
+CREATE
+(f1:Fertilizer {name: "Organic Fertilizer", price: 200}),
+(f2:Fertilizer {name: "Compost", price: 150}),
+(f3:Fertilizer {name: "Vermicompost", price: 250}),
+(f4:Fertilizer {name: "NPK Fertilizer", price: 300}),
+(f5:Fertilizer {name: "Liquid Fertilizer", price: 180})
+
+
+Create Product nodes
+CREATE
+(pr1:Product {name: "Garden Pot", price: 100}),
+(pr2:Product {name: "Water Sprayer", price: 250}),
+(pr3:Product {name: "Garden Tools", price: 500}),
+(pr4:Product {name: "Plant Seeds", price: 80}),
+(pr5:Product {name: "Watering Can", price: 200})
+
+
+Create NurseryApp node
+CREATE (app:NurseryApp {name: "Green Nursery App"})
+
+
+Create Relationships
+Suppliers supply plants
+MATCH (s:Supplier {name: "Green Nursery"}), (p:Plant {name: "Rose"})
+CREATE (s)-[:SUPPLIES]->(p)
+
+MATCH (s:Supplier {name: "Nature Plants"}), (p:Plant {name: "Jasmine"})
+CREATE (s)-[:SUPPLIES]->(p)
+
+MATCH (s:Supplier {name: "Shree Nursery"}), (p:Plant {name: "Bougainvillea"})
+CREATE (s)-[:SUPPLIES]->(p)
+
+MATCH (s:Supplier {name: "Plant World"}), (p:Plant {name: "Bougainvillea"})
+CREATE (s)-[:SUPPLIES]->(p)
+
+MATCH (s:Supplier {name: "Garden House"}), (p:Plant {name: "Money Plant"})
+CREATE (s)-[:SUPPLIES]->(p)
+
+MATCH (s:Supplier {name: "Green Nursery"}), (p:Plant {name: "Bougainvillea"})
+CREATE (s)-[:SUPPLIES]->(p)
+
+
+Customers purchase plants
+MATCH (c:Customer {name: "Aditya"}), (p:Plant {name: "Rose"})
+CREATE (c)-[:PURCHASED {quantity: 600, date: date()}]->(p)
+
+MATCH (c:Customer {name: "Rahul"}), (p:Plant {name: "Jasmine"})
+CREATE (c)-[:PURCHASED {quantity: 700, date: date()}]->(p)
+
+MATCH (c:Customer {name: "Sneha"}), (p:Plant {name: "Money Plant"})
+CREATE (c)-[:PURCHASED {quantity: 300, date: date()}]->(p)
+
+MATCH (c:Customer {name: "Amit"}), (p:Plant {name: "Bougainvillea"})
+CREATE (c)-[:PURCHASED {quantity: 800, date: date()}]->(p)
+
+MATCH (c:Customer {name: "Priya"}), (p:Plant {name: "Mango"})
+CREATE (c)-[:PURCHASED {quantity: 200, date: date()}]->(p)
+
+
+Customers purchase fertilizers
+MATCH (c:Customer {name: "Aditya"}), (f:Fertilizer {name: "Organic Fertilizer"})
+CREATE (c)-[:PURCHASED]->(f)
+
+MATCH (c:Customer {name: "Rahul"}), (f:Fertilizer {name: "Compost"})
+CREATE (c)-[:PURCHASED]->(f)
+
+MATCH (c:Customer {name: "Sneha"}), (f:Fertilizer {name: "Vermicompost"})
+CREATE (c)-[:PURCHASED]->(f)
+
+MATCH (c:Customer {name: "Amit"}), (f:Fertilizer {name: "NPK Fertilizer"})
+CREATE (c)-[:PURCHASED]->(f)
+
+MATCH (c:Customer {name: "Priya"}), (f:Fertilizer {name: "Liquid Fertilizer"})
+CREATE (c)-[:PURCHASED]->(f)
+
+
+Customers purchase products
+MATCH (c:Customer {name: "Aditya"}), (p:Product {name: "Garden Pot"})
+CREATE (c)-[:PURCHASED]->(p)
+
+MATCH (c:Customer {name: "Rahul"}), (p:Product {name: "Water Sprayer"})
+CREATE (c)-[:PURCHASED]->(p)
+
+MATCH (c:Customer {name: "Sneha"}), (p:Product {name: "Garden Tools"})
+CREATE (c)-[:PURCHASED]->(p)
+
+MATCH (c:Customer {name: "Amit"}), (p:Product {name: "Plant Seeds"})
+CREATE (c)-[:PURCHASED]->(p)
+
+MATCH (c:Customer {name: "Priya"}), (p:Product {name: "Watering Can"})
+CREATE (c)-[:PURCHASED]->(p)
+
+
+Customers use and rate the app
+MATCH (c:Customer {name: "Aditya"}), (app:NurseryApp)
+CREATE (c)-[:USES]->(app),
+       (c)-[:RATED {rating: 5}]->(app),
+       (c)-[:RECOMMENDED]->(app)
+
+MATCH (c:Customer {name: "Rahul"}), (app:NurseryApp)
+CREATE (c)-[:USES]->(app),
+       (c)-[:RATED {rating: 4}]->(app)
+
+MATCH (c:Customer {name: "Sneha"}), (app:NurseryApp)
+CREATE (c)-[:VISITED]->(app),
+       (c)-[:RATED {rating: 5}]->(app),
+       (c)-[:RECOMMENDED]->(app)
+
+MATCH (c:Customer {name: "Amit"}), (app:NurseryApp)
+CREATE (c)-[:USES]->(app),
+       (c)-[:RATED {rating: 3}]->(app)
+
+MATCH (c:Customer {name: "Priya"}), (app:NurseryApp)
+CREATE (c)-[:VISITED]->(app),
+       (c)-[:RATED {rating: 4}]->(app)
+
+
+Visualize Graph
+MATCH (n)-[r]->(m)
+RETURN n, r, m
+
+
+3. Queries in Cypher
+a. List the types of plants from the graph model.
+MATCH (p:Plant)
+RETURN DISTINCT p.type
+
+
+b. List the popular flowering plants.
+MATCH (c:Customer)-[r:PURCHASED]->(p:Plant)
+WHERE p.flowering = true
+RETURN p.name, COUNT(r) AS TotalPurchases
+ORDER BY TotalPurchases DESC
+
+
+c. List the names of plants sold where quantity is greater than 500 in the last 2 days.
+MATCH (c:Customer)-[r:PURCHASED]->(p:Plant)
+WHERE r.quantity > 500
+AND r.date >= date() - duration({days: 2})
+RETURN DISTINCT p.name
+
+
+d. List the names of suppliers in decreasing order who supply Creepers.
+MATCH (s:Supplier)-[:SUPPLIES]->(p:Plant)
+WHERE p.type = "Creepers"
+RETURN s.name, COUNT(p) AS TotalPlants
+ORDER BY TotalPlants DESC

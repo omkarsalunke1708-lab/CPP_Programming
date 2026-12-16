@@ -1,0 +1,234 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>2D Transformation</title>
+
+    <style>
+        body {
+            text-align: center;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 500px;
+        }
+
+        img {
+            width: 200px;
+            height: 200px;
+            transition: 1s;
+        }
+
+        img:hover {
+            transform: rotate(45deg) scale(1.5) translate(30px, 20px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>2D Transformation</h2>
+
+    <div class="container">
+        <img src="flower.jpg" alt="Flower Image">
+    </div>
+
+</body>
+</html>
+
+
+Q2. Doctor Information System – Neo4j (Cypher)
+1. Graph Model
+Labels:
+- Doctor
+- Hospital
+- Clinic
+- Person
+Relationships:
+- SPECIALIZED_IN
+- VISITS
+- OWNS
+- REVIEWS
+- RECOMMENDS
+Graph model:
+(Doctor)-[:SPECIALIZED_IN]->(Specialization)
+
+(Doctor)-[:VISITS]->(Hospital)
+
+(Doctor)-[:OWNS]->(Clinic)
+
+(Person)-[:REVIEWS {rating}]->(Doctor)
+
+(Person)-[:RECOMMENDS]->(Doctor)
+
+
+2. Create Nodes
+Create 5 Doctor nodes
+CREATE
+(d1:Doctor {name: "Dr. Amit Patil", area: "Seren Meadows"}),
+(d2:Doctor {name: "Dr. Sneha Joshi", area: "Kothrud"}),
+(d3:Doctor {name: "Dr. Rahul Shah", area: "Seren Meadows"}),
+(d4:Doctor {name: "Dr. Priya Kulkarni", area: "Hadapsar"}),
+(d5:Doctor {name: "Dr. Rajesh More", area: "Kothrud"})
+
+
+Create Specialization nodes
+CREATE
+(s1:Specialization {name: "Pediatrics"}),
+(s2:Specialization {name: "Orthopedic"}),
+(s3:Specialization {name: "Gynaec"}),
+(s4:Specialization {name: "Heart Specialist"}),
+(s5:Specialization {name: "ENT"})
+
+
+Create 5 Hospital nodes
+CREATE
+(h1:Hospital {name: "Ruby Hall Clinic", area: "Pune"}),
+(h2:Hospital {name: "Sahyadri Hospital", area: "Pune"}),
+(h3:Hospital {name: "Deenanath Mangeshkar Hospital", area: "Pune"}),
+(h4:Hospital {name: "Noble Hospital", area: "Hadapsar"}),
+(h5:Hospital {name: "Jehangir Hospital", area: "Pune"})
+
+
+Create 5 Clinic nodes
+CREATE
+(c1:Clinic {name: "Patil Clinic", area: "Seren Meadows"}),
+(c2:Clinic {name: "Joshi Clinic", area: "Kothrud"}),
+(c3:Clinic {name: "Shah Clinic", area: "Seren Meadows"}),
+(c4:Clinic {name: "Kulkarni Clinic", area: "Hadapsar"}),
+(c5:Clinic {name: "More Clinic", area: "Kothrud"})
+
+
+Create 5 Person nodes
+CREATE
+(p1:Person {name: "Aditya"}),
+(p2:Person {name: "Rahul"}),
+(p3:Person {name: "Sneha"}),
+(p4:Person {name: "Amit"}),
+(p5:Person {name: "Priya"})
+
+
+Create Relationships
+Doctors and their specializations
+MATCH (d:Doctor {name: "Dr. Amit Patil"}), (s:Specialization {name: "Pediatrics"})
+CREATE (d)-[:SPECIALIZED_IN]->(s)
+
+MATCH (d:Doctor {name: "Dr. Sneha Joshi"}), (s:Specialization {name: "Orthopedic"})
+CREATE (d)-[:SPECIALIZED_IN]->(s)
+
+MATCH (d:Doctor {name: "Dr. Rahul Shah"}), (s:Specialization {name: "Pediatrics"})
+CREATE (d)-[:SPECIALIZED_IN]->(s)
+
+MATCH (d:Doctor {name: "Dr. Priya Kulkarni"}), (s:Specialization {name: "Gynaec"})
+CREATE (d)-[:SPECIALIZED_IN]->(s)
+
+MATCH (d:Doctor {name: "Dr. Rajesh More"}), (s:Specialization {name: "ENT"})
+CREATE (d)-[:SPECIALIZED_IN]->(s)
+
+
+Doctors visiting hospitals
+MATCH (d:Doctor {name: "Dr. Amit Patil"}), (h:Hospital {name: "Ruby Hall Clinic"})
+CREATE (d)-[:VISITS]->(h)
+
+MATCH (d:Doctor {name: "Dr. Amit Patil"}), (h:Hospital {name: "Sahyadri Hospital"})
+CREATE (d)-[:VISITS]->(h)
+
+MATCH (d:Doctor {name: "Dr. Amit Patil"}), (h:Hospital {name: "Deenanath Mangeshkar Hospital"})
+CREATE (d)-[:VISITS]->(h)
+
+MATCH (d:Doctor {name: "Dr. Sneha Joshi"}), (h:Hospital {name: "Noble Hospital"})
+CREATE (d)-[:VISITS]->(h)
+
+MATCH (d:Doctor {name: "Dr. Rahul Shah"}), (h:Hospital {name: "Jehangir Hospital"})
+CREATE (d)-[:VISITS]->(h)
+
+MATCH (d:Doctor {name: "Dr. Priya Kulkarni"}), (h:Hospital {name: "Noble Hospital"})
+CREATE (d)-[:VISITS]->(h)
+
+MATCH (d:Doctor {name: "Dr. Rajesh More"}), (h:Hospital {name: "Ruby Hall Clinic"})
+CREATE (d)-[:VISITS]->(h)
+
+
+Doctors owning clinics
+MATCH (d:Doctor {name: "Dr. Amit Patil"}), (c:Clinic {name: "Patil Clinic"})
+CREATE (d)-[:OWNS]->(c)
+
+MATCH (d:Doctor {name: "Dr. Sneha Joshi"}), (c:Clinic {name: "Joshi Clinic"})
+CREATE (d)-[:OWNS]->(c)
+
+MATCH (d:Doctor {name: "Dr. Rahul Shah"}), (c:Clinic {name: "Shah Clinic"})
+CREATE (d)-[:OWNS]->(c)
+
+MATCH (d:Doctor {name: "Dr. Priya Kulkarni"}), (c:Clinic {name: "Kulkarni Clinic"})
+CREATE (d)-[:OWNS]->(c)
+
+MATCH (d:Doctor {name: "Dr. Rajesh More"}), (c:Clinic {name: "More Clinic"})
+CREATE (d)-[:OWNS]->(c)
+
+
+People recommending doctors
+MATCH (p:Person {name: "Aditya"}), (d:Doctor {name: "Dr. Amit Patil"})
+CREATE (p)-[:RECOMMENDS]->(d)
+
+MATCH (p:Person {name: "Rahul"}), (d:Doctor {name: "Dr. Amit Patil"})
+CREATE (p)-[:RECOMMENDS]->(d)
+
+MATCH (p:Person {name: "Sneha"}), (d:Doctor {name: "Dr. Rahul Shah"})
+CREATE (p)-[:RECOMMENDS]->(d)
+
+MATCH (p:Person {name: "Amit"}), (d:Doctor {name: "Dr. Amit Patil"})
+CREATE (p)-[:RECOMMENDS]->(d)
+
+MATCH (p:Person {name: "Priya"}), (d:Doctor {name: "Dr. Sneha Joshi"})
+CREATE (p)-[:RECOMMENDS]->(d)
+
+
+People giving reviews
+MATCH (p:Person {name: "Aditya"}), (d:Doctor {name: "Dr. Amit Patil"})
+CREATE (p)-[:REVIEWS {rating: 5}]->(d)
+
+MATCH (p:Person {name: "Rahul"}), (d:Doctor {name: "Dr. Amit Patil"})
+CREATE (p)-[:REVIEWS {rating: 4}]->(d)
+
+MATCH (p:Person {name: "Sneha"}), (d:Doctor {name: "Dr. Rahul Shah"})
+CREATE (p)-[:REVIEWS {rating: 5}]->(d)
+
+
+Visualize Graph
+MATCH (n)-[r]->(m)
+RETURN n, r, m
+
+
+3. Queries in Cypher
+a. List Orthopedic doctors in Kothrud area.
+MATCH (d:Doctor)-[:SPECIALIZED_IN]->(s:Specialization)
+WHERE s.name = "Orthopedic"
+AND d.area = "Kothrud"
+RETURN d.name
+
+
+b. List doctors who have specialization in Pediatrics.
+MATCH (d:Doctor)-[:SPECIALIZED_IN]->(s:Specialization)
+WHERE s.name = "Pediatrics"
+RETURN d.name
+
+
+c. List the most recommended Pediatrics in Seren Meadows.
+MATCH (p:Person)-[:RECOMMENDS]->(d:Doctor)
+      -[:SPECIALIZED_IN]->(s:Specialization)
+WHERE s.name = "Pediatrics"
+AND d.area = "Seren Meadows"
+RETURN d.name, COUNT(p) AS TotalRecommendations
+ORDER BY TotalRecommendations DESC
+LIMIT 1
+
+
+d. List all doctors who visit more than 2 hospitals.
+MATCH (d:Doctor)-[:VISITS]->(h:Hospital)
+WITH d, COUNT(h) AS TotalHospitals
+WHERE TotalHospitals > 2
+RETURN d.name, TotalHospitals

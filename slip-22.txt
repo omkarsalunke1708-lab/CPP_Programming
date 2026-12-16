@@ -1,0 +1,187 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>3D Text Effects</title>
+
+    <style>
+        body {
+            background-color: lightblue;
+            text-align: center;
+            padding: 50px;
+            font-family: Arial;
+        }
+
+        h1 {
+            color: white;
+            font-size: 60px;
+            text-shadow: 3px 3px 0 blue,
+                         6px 6px 0 darkblue;
+        }
+
+        .box {
+            width: 300px;
+            margin: 30px auto;
+            padding: 15px;
+            background-color: white;
+            border: 2px solid black;
+        }
+
+        .overflow {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .wrap {
+            width: 200px;
+            overflow-wrap: break-word;
+            margin: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>3D TEXT EFFECT</h1>
+
+    <div class="box">
+        <h3>Text Overflow</h3>
+        <p class="overflow">
+            This is an example of text overflow effect.
+        </p>
+    </div>
+
+    <div class="box">
+        <h3>Word Wrap</h3>
+        <p class="wrap">
+            ThisIsAVeryLongWordWithoutSpacesForTestingWordWrapEffect
+        </p>
+    </div>
+
+</body>
+</html>
+
+
+Q2. Car Showroom Information System using Neo4j and Cypher
+1. Identify labels, relationships and their properties
+
+Labels:
+- CarModel
+- Section
+- SalesStaff
+- Customer
+- Enquiry
+- Purchase
+Relationships:
+Relationship	Meaning
+FOR_MODEL	Section contains a car model
+HANDLES	Staff handles sections
+MADE	Customer makes an enquiry
+ABOUT	Enquiry is about a car model
+RESULTED_IN	Enquiry results in purchase
+Graph Model:
+(SalesStaff)-[:HANDLES]->(Section)
+(Section)-[:FOR_MODEL]->(CarModel)
+
+(Customer)-[:MADE]->(Enquiry)
+(Enquiry)-[:ABOUT]->(CarModel)
+(Enquiry)-[:RESULTED_IN]->(Purchase)
+
+
+2. Create nodes and relationships with properties
+CREATE
+(c1:CarModel {name:"Honda City", type:"Sedan", price:1200000}),
+(c2:CarModel {name:"Skoda", type:"Sedan", price:1100000}),
+(c3:CarModel {name:"Creta", type:"SUV", price:1400000}),
+(c4:CarModel {name:"Swift", type:"Hatchback", price:700000}),
+(c5:CarModel {name:"Ertiga", type:"MUV", price:1000000}),
+
+(s1:Section {name:"Honda City Section"}),
+(s2:Section {name:"Skoda Section"}),
+(s3:Section {name:"Creta Section"}),
+(s4:Section {name:"Swift Section"}),
+(s5:Section {name:"Ertiga Section"}),
+
+(st1:SalesStaff {name:"Mr. Narayan"}),
+(st2:SalesStaff {name:"Mr. Patil"}),
+
+(cust1:Customer {name:"Aditya"}),
+(cust2:Customer {name:"Rahul"}),
+(cust3:Customer {name:"Amit"}),
+(cust4:Customer {name:"Sneha"}),
+
+(e1:Enquiry {date:"2023-01-10"}),
+(e2:Enquiry {date:"2023-01-12"}),
+(e3:Enquiry {date:"2023-01-15"}),
+(e4:Enquiry {date:"2023-01-18"}),
+
+(p1:Purchase {amount:700000}),
+(p2:Purchase {amount:1400000}),
+(p3:Purchase {amount:700000})
+
+CREATE
+(s1)-[:FOR_MODEL]->(c1),
+(s2)-[:FOR_MODEL]->(c2),
+(s3)-[:FOR_MODEL]->(c3),
+(s4)-[:FOR_MODEL]->(c4),
+(s5)-[:FOR_MODEL]->(c5),
+
+(st1)-[:HANDLES]->(s1),
+(st1)-[:HANDLES]->(s2),
+(st1)-[:HANDLES]->(s4),
+(st2)-[:HANDLES]->(s3),
+(st2)-[:HANDLES]->(s5),
+
+(cust1)-[:MADE]->(e1),
+(cust2)-[:MADE]->(e2),
+(cust3)-[:MADE]->(e3),
+(cust4)-[:MADE]->(e4),
+
+(e1)-[:ABOUT]->(c4),
+(e2)-[:ABOUT]->(c3),
+(e3)-[:ABOUT]->(c4),
+(e4)-[:ABOUT]->(c1),
+
+(e1)-[:RESULTED_IN]->(p1),
+(e2)-[:RESULTED_IN]->(p2),
+(e3)-[:RESULTED_IN]->(p3);
+
+
+Visualize Graph Model
+MATCH (n)-[r]->(m)
+RETURN n,r,m;
+
+
+3. Answer the following queries
+
+a. List the types of cars available in the showroom.
+MATCH (c:CarModel)
+RETURN DISTINCT c.type;
+
+
+b. List the sections handled by Mr. Narayan.
+MATCH (s:SalesStaff {name:"Mr. Narayan"})
+      -[:HANDLES]->(sec:Section)
+RETURN sec.name;
+
+
+c. List the names of customers who have done only enquiry but not made any purchase.
+MATCH (c:Customer)-[:MADE]->(e:Enquiry)
+WHERE NOT EXISTS {
+    MATCH (e)-[:RESULTED_IN]->(:Purchase)
+}
+RETURN c.name;
+
+
+d. List the highly sold car model.
+MATCH (e:Enquiry)-[:ABOUT]->(c:CarModel)
+      -[:FOR_MODEL]-(s:Section)
+WITH c, count {
+    MATCH (e2:Enquiry)-[:ABOUT]->(c)
+    MATCH (e2)-[:RESULTED_IN]->(:Purchase)
+} AS totalSales
+RETURN c.name, totalSales
+ORDER BY totalSales DESC
+LIMIT 1;

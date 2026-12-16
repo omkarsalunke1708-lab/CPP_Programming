@@ -1,0 +1,205 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My College Website</title>
+</head>
+<body>
+
+    <header>
+        <h1>ABC College</h1>
+        <p>Welcome to ABC College</p>
+    </header>
+
+    <nav>
+        <a href="#home">Home</a> |
+        <a href="#about">About</a> |
+        <a href="#courses">Courses</a> |
+        <a href="#contact">Contact</a>
+    </nav>
+
+    <section id="home">
+        <h2>Home</h2>
+        <p>Welcome to our college website.</p>
+    </section>
+
+    <section id="about">
+        <h2>About Us</h2>
+        <p>ABC College provides quality education.</p>
+    </section>
+
+    <section id="courses">
+        <h2>Courses</h2>
+        <p>BCA, BBA, BSc Computer Science and MSc Computer Science.</p>
+    </section>
+
+    <aside>
+        <h3>Latest News</h3>
+        <p>Admissions are open.</p>
+    </aside>
+
+    <footer>
+        <p>Copyright 2026 ABC College</p>
+    </footer>
+
+</body>
+</html>
+
+
+Q2. Student Competition – MongoDB
+Create database and collections
+use CompetitionDB
+
+db.createCollection("Student")
+db.createCollection("Competition")
+
+
+Insert 10 documents in Student collection
+db.Student.insertMany([
+    {studentId: 1, name: "Aditya", class: "FY", competitions: ["Programming", "E-Rangoli"]},
+    {studentId: 2, name: "Rahul", class: "FY", competitions: ["E-Rangoli", "Quiz"]},
+    {studentId: 3, name: "Amit", class: "SY", competitions: ["Programming", "Quiz"]},
+    {studentId: 4, name: "Sneha", class: "FY", competitions: ["E-Rangoli", "Dance"]},
+    {studentId: 5, name: "Priya", class: "TY", competitions: ["Programming", "Singing"]},
+    {studentId: 6, name: "Neha", class: "SY", competitions: ["E-Rangoli", "Drawing"]},
+    {studentId: 7, name: "Rohit", class: "FY", competitions: ["Programming", "Sports"]},
+    {studentId: 8, name: "Pooja", class: "TY", competitions: ["Quiz", "Dance"]},
+    {studentId: 9, name: "Karan", class: "SY", competitions: ["Programming", "Debate"]},
+    {studentId: 10, name: "Anjali", class: "FY", competitions: ["E-Rangoli", "Poster"]}
+])
+
+
+Insert 10 documents in Competition collection
+db.Competition.insertMany([
+    {
+        competitionName: "Programming",
+        participants: [
+            {studentId: 1, name: "Aditya", rank: 1},
+            {studentId: 3, name: "Amit", rank: 2},
+            {studentId: 5, name: "Priya", rank: 3},
+            {studentId: 7, name: "Rohit", rank: 4},
+            {studentId: 9, name: "Karan", rank: 5}
+        ]
+    },
+    {
+        competitionName: "E-Rangoli",
+        participants: [
+            {studentId: 4, name: "Sneha", rank: 1},
+            {studentId: 2, name: "Rahul", rank: 2},
+            {studentId: 10, name: "Anjali", rank: 3},
+            {studentId: 1, name: "Aditya", rank: 4},
+            {studentId: 6, name: "Neha", rank: 5}
+        ]
+    },
+    {
+        competitionName: "Quiz",
+        participants: [
+            {studentId: 2, name: "Rahul", rank: 1},
+            {studentId: 3, name: "Amit", rank: 2},
+            {studentId: 8, name: "Pooja", rank: 3}
+        ]
+    },
+    {
+        competitionName: "Dance",
+        participants: [
+            {studentId: 4, name: "Sneha", rank: 1},
+            {studentId: 8, name: "Pooja", rank: 2}
+        ]
+    },
+    {
+        competitionName: "Singing",
+        participants: [
+            {studentId: 5, name: "Priya", rank: 1}
+        ]
+    },
+    {
+        competitionName: "Drawing",
+        participants: [
+            {studentId: 6, name: "Neha", rank: 1}
+        ]
+    },
+    {
+        competitionName: "Sports",
+        participants: [
+            {studentId: 7, name: "Rohit", rank: 1}
+        ]
+    },
+    {
+        competitionName: "Debate",
+        participants: [
+            {studentId: 9, name: "Karan", rank: 1}
+        ]
+    },
+    {
+        competitionName: "Poster",
+        participants: [
+            {studentId: 10, name: "Anjali", rank: 1}
+        ]
+    },
+    {
+        competitionName: "Coding",
+        participants: [
+            {studentId: 1, name: "Aditya", rank: 1},
+            {studentId: 3, name: "Amit", rank: 2}
+        ]
+    }
+])
+
+
+Queries
+a. Display average number of students participating in each competition.
+db.Competition.aggregate([
+    {
+        $project: {
+            competitionName: 1,
+            totalStudents: {$size: "$participants"}
+        }
+    },
+    {
+        $group: {
+            _id: null,
+            averageStudents: {$avg: "$totalStudents"}
+        }
+    }
+])
+
+
+b. Find the number of students for Programming competition.
+db.Competition.aggregate([
+    {$match: {competitionName: "Programming"}},
+    {
+        $project: {
+            _id: 0,
+            competitionName: 1,
+            totalStudents: {$size: "$participants"}
+        }
+    }
+])
+
+
+c. Display the names of first three winners of each competition.
+db.Competition.aggregate([
+    {$unwind: "$participants"},
+    {$sort: {"participants.rank": 1}},
+    {
+        $group: {
+            _id: "$competitionName",
+            winners: {$push: "$participants.name"}
+        }
+    },
+    {
+        $project: {
+            _id: 0,
+            competitionName: "$_id",
+            firstThreeWinners: {$slice: ["$winners", 3]}
+        }
+    }
+])
+
+
+d. Display students from class FY who participated in E-Rangoli competition.
+db.Student.find({
+    class: "FY",
+    competitions: "E-Rangoli"
+})

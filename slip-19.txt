@@ -1,0 +1,227 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Download Progress Bar</title>
+
+    <style>
+        .container {
+            width: 400px;
+            margin: 100px auto;
+            text-align: center;
+        }
+
+        .progress {
+            width: 100%;
+            height: 30px;
+            background-color: lightgray;
+            margin-top: 20px;
+        }
+
+        .bar {
+            width: 0%;
+            height: 30px;
+            background-color: green;
+            color: white;
+            line-height: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <button onclick="startDownload()">Start Download</button>
+
+        <div class="progress">
+            <div class="bar" id="bar">0%</div>
+        </div>
+
+    </div>
+
+    <script>
+        function startDownload() {
+            var value = 0;
+            var seconds = 0;
+
+            var bar = document.getElementById("bar");
+
+            bar.style.width = "0%";
+            bar.innerHTML = "0%";
+
+            var colors = ["green", "blue", "orange", "red"];
+
+            var timer = setInterval(function() {
+
+                value = value + 10;
+                seconds++;
+
+                bar.style.width = value + "%";
+                bar.innerHTML = value + "%";
+
+                if (seconds % 3 == 0) {
+                    bar.style.backgroundColor =
+                    colors[(seconds / 3) % colors.length];
+                }
+
+                if (value >= 100) {
+                    clearInterval(timer);
+                    bar.innerHTML = "Download Complete";
+                }
+
+            }, 1000);
+        }
+    </script>
+
+</body>
+</html>
+
+
+Q2. Laptop Manufacturing Information System – Neo4j (Cypher)
+1. Graph Model
+Labels:
+- Customer
+- Laptop
+- Company
+Relationships:
+- PRODUCES
+- PURCHASED
+- RECOMMENDED
+- RATED
+Graph model:
+(Company)-[:PRODUCES]->(Laptop)
+
+(Customer)-[:PURCHASED {date}]->(Laptop)
+
+(Customer)-[:RECOMMENDED]->(Laptop)
+
+(Customer)-[:RATED {rating}]->(Laptop)
+
+
+2. Create Nodes
+Create 5 Company nodes
+CREATE
+(c1:Company {name: "DELL"}),
+(c2:Company {name: "HP"}),
+(c3:Company {name: "Lenovo"}),
+(c4:Company {name: "ASUS"}),
+(c5:Company {name: "Apple"})
+
+
+Create 5 Laptop nodes
+CREATE
+(l1:Laptop {name: "Dell Inspiron 15", ram: "8GB", storage: "512GB SSD", processor: "Intel i5", price: 55000}),
+(l2:Laptop {name: "HP Pavilion", ram: "16GB", storage: "512GB SSD", processor: "Intel i7", price: 75000}),
+(l3:Laptop {name: "Lenovo IdeaPad", ram: "8GB", storage: "256GB SSD", processor: "Intel i5", price: 45000}),
+(l4:Laptop {name: "ASUS VivoBook", ram: "8GB", storage: "512GB SSD", processor: "Ryzen 5", price: 50000}),
+(l5:Laptop {name: "MacBook Air", ram: "16GB", storage: "512GB SSD", processor: "Apple M2", price: 95000})
+
+
+Create 5 Customer nodes
+CREATE
+(c1:Customer {name: "Aditya"}),
+(c2:Customer {name: "Rahul"}),
+(c3:Customer {name: "Sneha"}),
+(c4:Customer {name: "Amit"}),
+(c5:Customer {name: "Priya"})
+
+
+Create Relationships
+Companies produce laptops
+MATCH (c:Company {name: "DELL"}), (l:Laptop {name: "Dell Inspiron 15"})
+CREATE (c)-[:PRODUCES]->(l)
+
+MATCH (c:Company {name: "HP"}), (l:Laptop {name: "HP Pavilion"})
+CREATE (c)-[:PRODUCES]->(l)
+
+MATCH (c:Company {name: "Lenovo"}), (l:Laptop {name: "Lenovo IdeaPad"})
+CREATE (c)-[:PRODUCES]->(l)
+
+MATCH (c:Company {name: "ASUS"}), (l:Laptop {name: "ASUS VivoBook"})
+CREATE (c)-[:PRODUCES]->(l)
+
+MATCH (c:Company {name: "Apple"}), (l:Laptop {name: "MacBook Air"})
+CREATE (c)-[:PRODUCES]->(l)
+
+
+Customers purchase laptops
+MATCH (c:Customer {name: "Aditya"}), (l:Laptop {name: "Dell Inspiron 15"})
+CREATE (c)-[:PURCHASED {date: "26/01/2023"}]->(l)
+
+MATCH (c:Customer {name: "Rahul"}), (l:Laptop {name: "HP Pavilion"})
+CREATE (c)-[:PURCHASED {date: "26/01/2023"}]->(l)
+
+MATCH (c:Customer {name: "Sneha"}), (l:Laptop {name: "Dell Inspiron 15"})
+CREATE (c)-[:PURCHASED {date: "15/02/2023"}]->(l)
+
+MATCH (c:Customer {name: "Amit"}), (l:Laptop {name: "Lenovo IdeaPad"})
+CREATE (c)-[:PURCHASED {date: "26/01/2023"}]->(l)
+
+MATCH (c:Customer {name: "Priya"}), (l:Laptop {name: "MacBook Air"})
+CREATE (c)-[:PURCHASED {date: "10/03/2023"}]->(l)
+
+
+Customers recommend laptops
+MATCH (c:Customer {name: "Aditya"}), (l:Laptop {name: "Dell Inspiron 15"})
+CREATE (c)-[:RECOMMENDED]->(l)
+
+MATCH (c:Customer {name: "Rahul"}), (l:Laptop {name: "Dell Inspiron 15"})
+CREATE (c)-[:RECOMMENDED]->(l)
+
+MATCH (c:Customer {name: "Sneha"}), (l:Laptop {name: "HP Pavilion"})
+CREATE (c)-[:RECOMMENDED]->(l)
+
+MATCH (c:Customer {name: "Amit"}), (l:Laptop {name: "Dell Inspiron 15"})
+CREATE (c)-[:RECOMMENDED]->(l)
+
+MATCH (c:Customer {name: "Priya"}), (l:Laptop {name: "MacBook Air"})
+CREATE (c)-[:RECOMMENDED]->(l)
+
+
+Customers rate laptops
+MATCH (c:Customer {name: "Aditya"}), (l:Laptop {name: "Dell Inspiron 15"})
+CREATE (c)-[:RATED {rating: 5}]->(l)
+
+MATCH (c:Customer {name: "Rahul"}), (l:Laptop {name: "HP Pavilion"})
+CREATE (c)-[:RATED {rating: 4}]->(l)
+
+MATCH (c:Customer {name: "Sneha"}), (l:Laptop {name: "Dell Inspiron 15"})
+CREATE (c)-[:RATED {rating: 5}]->(l)
+
+MATCH (c:Customer {name: "Amit"}), (l:Laptop {name: "Lenovo IdeaPad"})
+CREATE (c)-[:RATED {rating: 3}]->(l)
+
+MATCH (c:Customer {name: "Priya"}), (l:Laptop {name: "MacBook Air"})
+CREATE (c)-[:RATED {rating: 5}]->(l)
+
+
+Visualize Graph
+MATCH (n)-[r]->(m)
+RETURN n, r, m
+
+
+3. Queries in Cypher
+a. List the characteristics of Dell Inspiron 15 laptop.
+MATCH (l:Laptop {name: "Dell Inspiron 15"})
+RETURN l
+
+
+b. List the names of customers who bought a DELL company laptop.
+MATCH (c:Customer)-[:PURCHASED]->(l:Laptop)<-[:PRODUCES]-(co:Company)
+WHERE co.name = "DELL"
+RETURN c.name
+
+
+c. List customers who purchased a device on 26/01/2023.
+MATCH (c:Customer)-[p:PURCHASED]->(l:Laptop)
+WHERE p.date = "26/01/2023"
+RETURN c.name
+
+
+d. List the most recommended device.
+MATCH (c:Customer)-[:RECOMMENDED]->(l:Laptop)
+RETURN l.name, COUNT(c) AS TotalRecommendations
+ORDER BY TotalRecommendations DESC
+LIMIT 1

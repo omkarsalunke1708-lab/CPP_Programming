@@ -1,0 +1,170 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Input Types Examples</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 50px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .form {
+            width: 350px;
+            margin: auto;
+        }
+
+        label {
+            display: inline-block;
+            width: 110px;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Input Types Examples</h1>
+
+    <div class="form">
+        <form>
+            <label>Date:</label>
+            <input type="date">
+            <br>
+
+            <label>Datetime:</label>
+            <input type="datetime">
+            <br>
+
+            <label>Datetime-local:</label>
+            <input type="datetime-local">
+            <br>
+
+            <label>Month:</label>
+            <input type="month">
+            <br>
+
+            <label>Time:</label>
+            <input type="time">
+            <br>
+
+            <label>Week:</label>
+            <input type="week">
+            <br>
+
+            <input type="submit" value="Submit">
+        </form>
+    </div>
+
+</body>
+</html>
+
+
+Q2. Library Information System using Neo4j and Cypher
+1. Identify labels, relationships and properties
+
+Labels:
+- Student
+- Book
+Relationships:
+Relationship	Properties	Meaning
+PURCHASED	date, price	Student buys a book
+RECOMMENDED	date	Student recommends a book
+RATED	rating	Student rates a book
+High-Level Graph Model
+(Student)-[:PURCHASED]->(Book)
+
+(Student)-[:RECOMMENDED]->(Book)
+
+(Student)-[:RATED {rating: 5}]->(Book)
+
+
+2. Create nodes and relationships
+CREATE
+(b1:Book {
+    name:"Java Programming",
+    type:"text",
+    price:500
+}),
+(b2:Book {
+    name:"Database Systems",
+    type:"reference",
+    price:700
+}),
+(b3:Book {
+    name:"Python Programming",
+    type:"text",
+    price:600
+}),
+(b4:Book {
+    name:"Computer Science Bibliography",
+    type:"bibliography",
+    price:400
+}),
+(b5:Book {
+    name:"Operating System",
+    type:"reference",
+    price:550
+}),
+
+(s1:Student {name:"Aditya"}),
+(s2:Student {name:"Rahul"}),
+(s3:Student {name:"Amit"}),
+(s4:Student {name:"Sneha"}),
+
+(s1)-[:PURCHASED {date:"2023-01-10",price:500}]->(b1),
+(s1)-[:PURCHASED {date:"2023-01-12",price:700}]->(b2),
+(s2)-[:PURCHASED {date:"2023-02-10",price:600}]->(b3),
+(s3)-[:PURCHASED {date:"2023-03-10",price:400}]->(b4),
+(s4)-[:PURCHASED {date:"2023-04-10",price:550}]->(b5),
+(s2)-[:PURCHASED {date:"2023-04-12",price:500}]->(b1),
+
+(s1)-[:RECOMMENDED]->(b1),
+(s2)-[:RECOMMENDED]->(b1),
+(s3)-[:RECOMMENDED]->(b1),
+(s4)-[:RECOMMENDED]->(b2),
+(s1)-[:RECOMMENDED]->(b3),
+
+(s1)-[:RATED {rating:5}]->(b1),
+(s2)-[:RATED {rating:4}]->(b2),
+(s3)-[:RATED {rating:5}]->(b3);
+
+
+Visualize Graph Model
+MATCH (n)-[r]->(m)
+RETURN n,r,m;
+
+
+3. Answer the following queries
+
+a. List the books of type "text".
+MATCH (b:Book {type:"text"})
+RETURN b.name;
+
+
+b. List the names of students who bought text and reference type books.
+MATCH (s:Student)-[:PURCHASED]->(b:Book)
+WITH s, collect(DISTINCT b.type) AS bookTypes
+WHERE "text" IN bookTypes
+AND "reference" IN bookTypes
+RETURN s.name;
+
+
+c. List the most recommended book type.
+MATCH (s:Student)-[:RECOMMENDED]->(b:Book)
+RETURN b.type, count(*) AS totalRecommendations
+ORDER BY totalRecommendations DESC
+LIMIT 1;
+
+
+d. List students who bought more than one type of book.
+MATCH (s:Student)-[:PURCHASED]->(b:Book)
+WITH s, count(DISTINCT b.type) AS totalTypes
+WHERE totalTypes > 1
+RETURN s.name, totalTypes;

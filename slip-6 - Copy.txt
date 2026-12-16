@@ -1,0 +1,214 @@
+// html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Webpage</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+        }
+
+        header {
+            background-color: lightblue;
+            padding: 15px;
+            text-align: center;
+        }
+
+        nav {
+            background-color: black;
+            padding: 12px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 15px;
+        }
+
+        section {
+            padding: 20px;
+        }
+
+        img {
+            width: 200px;
+            height: 150px;
+            margin: 10px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 60%;
+        }
+
+        th, td {
+            border: 1px solid black;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>My Website</h1>
+        <p>Welcome to My Webpage</p>
+    </header>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#contact">Contact</a>
+    </nav>
+
+    <section id="home">
+        <h2>Home</h2>
+        <p>This is an informative webpage containing text, images, links and tables.</p>
+    </section>
+
+    <section id="about">
+        <h2>About Us</h2>
+        <p>We provide useful information through our website.</p>
+        <a href="https://www.google.com">Visit Google</a>
+    </section>
+
+    <section id="gallery">
+        <h2>Gallery</h2>
+        <img src="https://picsum.photos/200/150?random=1" alt="Image 1">
+        <img src="https://picsum.photos/200/150?random=2" alt="Image 2">
+    </section>
+
+    <section>
+        <h2>Student Information</h2>
+
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>City</th>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>Aditya</td>
+                <td>Pune</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>Rahul</td>
+                <td>Mumbai</td>
+            </tr>
+        </table>
+    </section>
+
+</body>
+</html>
+
+
+Q2. Model Customer, Policy and Company information as a Document Database.
+MongoDB Code:
+use InsuranceDB
+
+db.createCollection("Customer")
+db.createCollection("Company")
+db.createCollection("Policy")
+
+// Insert 5 Customer documents
+
+db.Customer.insertMany([
+    {customerId: 1, name: "Aditya", age: 22, city: "Pune"},
+    {customerId: 2, name: "Rahul", age: 25, city: "Mumbai"},
+    {customerId: 3, name: "Priya", age: 24, city: "Nashik"},
+    {customerId: 4, name: "Amit", age: 28, city: "Pune"},
+    {customerId: 5, name: "Sneha", age: 26, city: "Mumbai"}
+])
+
+// Insert 5 Company documents
+
+db.Company.insertMany([
+    {companyId: 1, companyName: "LIC"},
+    {companyId: 2, companyName: "HDFC Life"},
+    {companyId: 3, companyName: "SBI Life"},
+    {companyId: 4, companyName: "ICICI Prudential"},
+    {companyId: 5, companyName: "Tata AIA"}
+])
+
+// Insert 5 Policy documents
+
+db.Policy.insertMany([
+    {policyId: 1, policyName: "Komal Jeevan", policyType: "Monthly", premium: 1000, customerId: 1, companyId: 1},
+    {policyId: 2, policyName: "Life Secure", policyType: "Half Yearly", premium: 5000, customerId: 2, companyId: 2},
+    {policyId: 3, policyName: "Komal Jeevan", policyType: "Monthly", premium: 1200, customerId: 3, companyId: 1},
+    {policyId: 4, policyName: "Child Plan", policyType: "Yearly", premium: 8000, customerId: 4, companyId: 3},
+    {policyId: 5, policyName: "Life Secure", policyType: "Half Yearly", premium: 6000, customerId: 5, companyId: 4}
+])
+
+// a. List details of customers who have taken Komal Jeevan Policy
+
+db.Policy.aggregate([
+    {
+        $match: {
+            policyName: "Komal Jeevan"
+        }
+    },
+    {
+        $lookup: {
+            from: "Customer",
+            localField: "customerId",
+            foreignField: "customerId",
+            as: "customerDetails"
+        }
+    },
+    {
+        $unwind: "$customerDetails"
+    },
+    {
+        $project: {
+            _id: 0,
+            customerDetails: 1
+        }
+    }
+])
+
+// b. Display average premium amount
+
+db.Policy.aggregate([
+    {
+        $group: {
+            _id: null,
+            averagePremium: {$avg: "$premium"}
+        }
+    }
+])
+
+// c. Increase premium amount by 5% for Monthly policy
+
+db.Policy.updateMany(
+    {policyType: "Monthly"},
+    [
+        {
+            $set: {
+                premium: {$multiply: ["$premium", 1.05]}
+            }
+        }
+    ]
+)
+
+// d. Count number of customers who have taken Half Yearly policy
+
+db.Policy.aggregate([
+    {
+        $match: {
+            policyType: "Half Yearly"
+        }
+    },
+    {
+        $group: {
+            _id: "$customerId"
+        }
+    },
+    {
+        $count: "totalCustomers"
+    }
+])
+
